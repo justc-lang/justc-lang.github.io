@@ -227,21 +227,47 @@ std::string Value::toString() const {
         case DataType::JSON_OBJECT:
             return "[object " + valname + "]";
         case DataType::JSON_ARRAY:
-        case DataType::INT8_ARRAY:
-        case DataType::INT16_ARRAY:
-        case DataType::INT32_ARRAY:
-        case DataType::INT64_ARRAY:
-        case DataType::UINT8_ARRAY:
-        case DataType::UINT16_ARRAY:
-        case DataType::UINT32_ARRAY:
-        case DataType::UINT64_ARRAY:
-        case DataType::CUINT8_ARRAY:
-        case DataType::CUINT16_ARRAY:
-        case DataType::CUINT32_ARRAY:
-        case DataType::CUINT64_ARRAY:
-        case DataType::FLOAT32_ARRAY:
-        case DataType::FLOAT64_ARRAY:
             return "[array " + valname + "]";
+        case DataType::INT8_ARRAY:
+            return "[int8 array " + valname + "]";
+        case DataType::INT16_ARRAY:
+            return "[int16 array " + valname + "]";
+        case DataType::INT32_ARRAY:
+            return "[int32 array " + valname + "]";
+        case DataType::INT64_ARRAY:
+            return "[int64 array " + valname + "]";
+        case DataType::UINT8_ARRAY:
+            return "[uint8 array " + valname + "]";
+        case DataType::UINT16_ARRAY:
+            return "[uint16 array " + valname + "]";
+        case DataType::UINT32_ARRAY:
+            return "[uint32 array " + valname + "]";
+        case DataType::UINT64_ARRAY:
+            return "[uint64 array " + valname + "]";
+        case DataType::CUINT8_ARRAY:
+            return "[cuint8 array " + valname + "]";
+        case DataType::CUINT16_ARRAY:
+            return "[cuint16 array " + valname + "]";
+        case DataType::CUINT32_ARRAY:
+            return "[cuint32 array " + valname + "]";
+        case DataType::CUINT64_ARRAY:
+            return "[cuint64 array " + valname + "]";
+        case DataType::FLOAT16_ARRAY:
+            return "[float16 array " + valname + "]";
+        case DataType::BFLOAT16_ARRAY:
+            return "[bfloat16 array " + valname + "]";
+        case DataType::FLOAT32_ARRAY:
+            return "[float32 array " + valname + "]";
+        case DataType::FLOAT64_ARRAY:
+            return "[float64 array " + valname + "]";
+        case DataType::FLOAT128_ARRAY:
+            return "[float128 array " + valname + "]";
+        case DataType::FLOAT256_ARRAY:
+            return "[float256 array " + valname + "]";
+        case DataType::FLOAT512_ARRAY:
+            return "[float512 array " + valname + "]";
+        case DataType::FLOAT1024_ARRAY:
+            return "[float1024 array " + valname + "]";
         case DataType::CLASS:
             return "[class " + valname + "]";
         case DataType::SPACE:
@@ -326,8 +352,14 @@ std::string Value::toIdentifier() const {
         case DataType::CUINT16_ARRAY:
         case DataType::CUINT32_ARRAY:
         case DataType::CUINT64_ARRAY:
+        case DataType::FLOAT16_ARRAY:
+        case DataType::BFLOAT16_ARRAY:
         case DataType::FLOAT32_ARRAY:
         case DataType::FLOAT64_ARRAY:
+        case DataType::FLOAT128_ARRAY:
+        case DataType::FLOAT256_ARRAY:
+        case DataType::FLOAT512_ARRAY:
+        case DataType::FLOAT1024_ARRAY:
         case DataType::PROMISE:
         case DataType::ENUM:
             return isVariable ? variable : name;
@@ -402,8 +434,14 @@ bool Value::toBoolean() const {
         case DataType::CUINT16_ARRAY:
         case DataType::CUINT32_ARRAY:
         case DataType::CUINT64_ARRAY:
+        case DataType::FLOAT16_ARRAY:
+        case DataType::BFLOAT16_ARRAY:
         case DataType::FLOAT32_ARRAY:
         case DataType::FLOAT64_ARRAY:
+        case DataType::FLOAT128_ARRAY:
+        case DataType::FLOAT256_ARRAY:
+        case DataType::FLOAT512_ARRAY:
+        case DataType::FLOAT1024_ARRAY:
         case DataType::PROMISE:
         case DataType::ENUM:
             return true;
@@ -1192,6 +1230,22 @@ Parser::Parser(
         {"decompress", "CUInt64Array::decompress"_h},
         {"size", "CUInt64Array::size"_h},
     };
+    typeMethods[DataType::FLOAT16_ARRAY] = {
+        {"toString", "String"_h},
+        {"toNumber", "Number"_h},
+        {"toInt", "ParseInt"_h},
+        {"toLink", "Link"_h},
+        
+        {"size", "Float16Array::size"_h},
+    };
+    typeMethods[DataType::BFLOAT16_ARRAY] = {
+        {"toString", "String"_h},
+        {"toNumber", "Number"_h},
+        {"toInt", "ParseInt"_h},
+        {"toLink", "Link"_h},
+        
+        {"size", "BFloat16Array::size"_h},
+    };
     typeMethods[DataType::FLOAT32_ARRAY] = {
         {"toString", "String"_h},
         {"toNumber", "Number"_h},
@@ -1207,6 +1261,38 @@ Parser::Parser(
         {"toLink", "Link"_h},
         
         {"size", "Float64Array::size"_h},
+    };
+    typeMethods[DataType::FLOAT128_ARRAY] = {
+        {"toString", "String"_h},
+        {"toNumber", "Number"_h},
+        {"toInt", "ParseInt"_h},
+        {"toLink", "Link"_h},
+        
+        {"size", "Float128Array::size"_h},
+    };
+    typeMethods[DataType::FLOAT256_ARRAY] = {
+        {"toString", "String"_h},
+        {"toNumber", "Number"_h},
+        {"toInt", "ParseInt"_h},
+        {"toLink", "Link"_h},
+        
+        {"size", "Float256Array::size"_h},
+    };
+    typeMethods[DataType::FLOAT512_ARRAY] = {
+        {"toString", "String"_h},
+        {"toNumber", "Number"_h},
+        {"toInt", "ParseInt"_h},
+        {"toLink", "Link"_h},
+        
+        {"size", "Float512Array::size"_h},
+    };
+    typeMethods[DataType::FLOAT1024_ARRAY] = {
+        {"toString", "String"_h},
+        {"toNumber", "Number"_h},
+        {"toInt", "ParseInt"_h},
+        {"toLink", "Link"_h},
+        
+        {"size", "Float1024Array::size"_h},
     };
     typeMethods[DataType::PROMISE] = {
         {"toString", "String"_h},
@@ -4720,7 +4806,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                     arr.push_back(val.getNumericValue<uint8_t>());
                 }
                 result.setComplexData(arr);
-                result.name = hashed == "UInt8Array"_h ? "UInt8 Array" : "UInt8 clamped Array";
+                result.name = hashed == "UInt8Array"_h ? "UInt8 Array" : "Clamped UInt8 Array";
                 return result;
             }
             case "UInt16Array"_h:
@@ -4733,7 +4819,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                     arr.push_back(val.getNumericValue<uint16_t>());
                 }
                 result.setComplexData(arr);
-                result.name = hashed == "UInt16Array"_h ? "UInt16 Array" : "UInt16 clamped Array";
+                result.name = hashed == "UInt16Array"_h ? "UInt16 Array" : "Clamped UInt16 Array";
                 return result;
             }
             case "UInt32Array"_h:
@@ -4746,7 +4832,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                     arr.push_back(val.getNumericValue<uint32_t>());
                 }
                 result.setComplexData(arr);
-                result.name = hashed == "UInt32Array"_h ? "UInt32 Array" : "UInt32 clamped Array";
+                result.name = hashed == "UInt32Array"_h ? "UInt32 Array" : "Clamped UInt32 Array";
                 return result;
             }
             case "UInt64Array"_h:
@@ -4759,7 +4845,31 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                     arr.push_back(val.getNumericValue<uint64_t>());
                 }
                 result.setComplexData(arr);
-                result.name = hashed == "UInt64Array"_h ? "UInt64 Array" : "UInt64 clamped Array";
+                result.name = hashed == "UInt64Array"_h ? "UInt64 Array" : "Clamped UInt64 Array";
+                return result;
+            }
+            case "Float16Array"_h: {
+                Value result;
+                result.type = DataType::FLOAT16_ARRAY;
+                std::vector<float16_t> arr;
+                arr.reserve(args.size());
+                for (Value val : args) {
+                    arr.push_back(val.getNumericValue<float16_t>());
+                }
+                result.setComplexData(arr);
+                result.name = "Float16 Array";
+                return result;
+            }
+            case "BFloat16Array"_h: {
+                Value result;
+                result.type = DataType::BFLOAT16_ARRAY;
+                std::vector<bfloat16_t> arr;
+                arr.reserve(args.size());
+                for (Value val : args) {
+                    arr.push_back(val.getNumericValue<bfloat16_t>());
+                }
+                result.setComplexData(arr);
+                result.name = "Brain Float16 Array";
                 return result;
             }
             case "Float32Array"_h: {
@@ -4784,6 +4894,54 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 }
                 result.setComplexData(arr);
                 result.name = "Float64 Array";
+                return result;
+            }
+            case "Float128Array"_h: {
+                Value result;
+                result.type = DataType::FLOAT128_ARRAY;
+                std::vector<float128_t> arr;
+                arr.reserve(args.size());
+                for (Value val : args) {
+                    arr.push_back(val.getNumericValue<float128_t>());
+                }
+                result.setComplexData(arr);
+                result.name = "Float128 Array";
+                return result;
+            }
+            case "Float256Array"_h: {
+                Value result;
+                result.type = DataType::FLOAT256_ARRAY;
+                std::vector<float256_t> arr;
+                arr.reserve(args.size());
+                for (Value val : args) {
+                    arr.push_back(val.getNumericValue<float256_t>());
+                }
+                result.setComplexData(arr);
+                result.name = "Float256 Array";
+                return result;
+            }
+            case "Float512Array"_h: {
+                Value result;
+                result.type = DataType::FLOAT512_ARRAY;
+                std::vector<float512_t> arr;
+                arr.reserve(args.size());
+                for (Value val : args) {
+                    arr.push_back(val.getNumericValue<float512_t>());
+                }
+                result.setComplexData(arr);
+                result.name = "Float512 Array";
+                return result;
+            }
+            case "Float1024Array"_h: {
+                Value result;
+                result.type = DataType::FLOAT1024_ARRAY;
+                std::vector<float1024_t> arr;
+                arr.reserve(args.size());
+                for (Value val : args) {
+                    arr.push_back(val.getNumericValue<float1024_t>());
+                }
+                result.setComplexData(arr);
+                result.name = "Float1024 Array";
                 return result;
             }
 
@@ -4906,7 +5064,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "UInt8Array::compress"_h:
             case "CUInt8Array::compress"_h: {
                 DataType t = hashed == "UInt8Array::compress"_h ? DataType::UINT8_ARRAY : DataType::CUINT8_ARRAY;
-                std::string n = "UInt8 " + std::string(t == DataType::CUINT8_ARRAY ? "clamped " : "") + "Array";
+                std::string n = std::string(t == DataType::CUINT8_ARRAY ? "Clamped " : "") + "UInt8 Array";
 
                 if (args[0].type != t) throw std::runtime_error("Expected " + n);
                 if (args.size() < 2) throw std::runtime_error("Expected algorithm");
@@ -4936,7 +5094,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "UInt16Array::compress"_h:
             case "CUInt16Array::compress"_h: {
                 DataType t = hashed == "UInt16Array::compress"_h ? DataType::UINT16_ARRAY : DataType::CUINT16_ARRAY;
-                std::string n = "UInt16 " + std::string(t == DataType::CUINT16_ARRAY ? "clamped " : "") + "Array";
+                std::string n = std::string(t == DataType::CUINT16_ARRAY ? "Clamped " : "") + "UInt16 Array";
 
                 if (args[0].type != t) throw std::runtime_error("Expected " + n);
                 if (args.size() < 2) throw std::runtime_error("Expected algorithm");
@@ -4966,7 +5124,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "UInt32Array::compress"_h:
             case "CUInt32Array::compress"_h: {
                 DataType t = hashed == "UInt32Array::compress"_h ? DataType::UINT32_ARRAY : DataType::CUINT32_ARRAY;
-                std::string n = "UInt32 " + std::string(t == DataType::CUINT32_ARRAY ? "clamped " : "") + "Array";
+                std::string n = std::string(t == DataType::CUINT32_ARRAY ? "Clamped " : "") + "UInt32 Array";
 
                 if (args[0].type != t) throw std::runtime_error("Expected " + n);
                 if (args.size() < 2) throw std::runtime_error("Expected algorithm");
@@ -4996,7 +5154,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "UInt64Array::compress"_h:
             case "CUInt64Array::compress"_h: {
                 DataType t = hashed == "UInt64Array::compress"_h ? DataType::UINT64_ARRAY : DataType::CUINT64_ARRAY;
-                std::string n = "UInt64 " + std::string(t == DataType::CUINT64_ARRAY ? "clamped " : "") + "Array";
+                std::string n = std::string(t == DataType::CUINT64_ARRAY ? "Clamped " : "") + "UInt64 Array";
 
                 if (args[0].type != t) throw std::runtime_error("Expected " + n);
                 if (args.size() < 2) throw std::runtime_error("Expected algorithm");
@@ -5118,7 +5276,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "UInt8Array::decompress"_h:
             case "CUInt8Array::decompress"_h: {
                 DataType t = hashed == "UInt8Array::decompress"_h ? DataType::UINT8_ARRAY : DataType::CUINT8_ARRAY;
-                std::string n = "UInt8 " + std::string(t == DataType::CUINT8_ARRAY ? "clamped " : "") + "Array";
+                std::string n = std::string(t == DataType::CUINT8_ARRAY ? "Clamped " : "") + "UInt8 Array";
 
                 if (args[0].type != t) throw std::runtime_error("Expected " + n);
                 if (args.size() < 2) throw std::runtime_error("Expected algorithm");
@@ -5145,7 +5303,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "UInt16Array::decompress"_h:
             case "CUInt16Array::decompress"_h: {
                 DataType t = hashed == "UInt16Array::decompress"_h ? DataType::UINT16_ARRAY : DataType::CUINT16_ARRAY;
-                std::string n = "UInt16 " + std::string(t == DataType::CUINT16_ARRAY ? "clamped " : "") + "Array";
+                std::string n = std::string(t == DataType::CUINT16_ARRAY ? "Clamped " : "") + "UInt16 Array";
 
                 if (args[0].type != t) throw std::runtime_error("Expected " + n);
                 if (args.size() < 2) throw std::runtime_error("Expected algorithm");
@@ -5172,7 +5330,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "UInt32Array::decompress"_h:
             case "CUInt32Array::decompress"_h: {
                 DataType t = hashed == "UInt32Array::decompress"_h ? DataType::UINT32_ARRAY : DataType::CUINT32_ARRAY;
-                std::string n = "UInt32 " + std::string(t == DataType::CUINT32_ARRAY ? "clamped " : "") + "Array";
+                std::string n = std::string(t == DataType::CUINT32_ARRAY ? "Clamped " : "") + "UInt32 Array";
 
                 if (args[0].type != t) throw std::runtime_error("Expected " + n);
                 if (args.size() < 2) throw std::runtime_error("Expected algorithm");
@@ -5199,7 +5357,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "UInt64Array::decompress"_h:
             case "CUInt64Array::decompress"_h: {
                 DataType t = hashed == "UInt64Array::decompress"_h ? DataType::UINT64_ARRAY : DataType::CUINT64_ARRAY;
-                std::string n = "UInt64 " + std::string(t == DataType::CUINT64_ARRAY ? "clamped " : "") + "Array";
+                std::string n = std::string(t == DataType::CUINT64_ARRAY ? "Clamped " : "") + "UInt64 Array";
 
                 if (args[0].type != t) throw std::runtime_error("Expected " + n);
                 if (args.size() < 2) throw std::runtime_error("Expected algorithm");
@@ -5435,8 +5593,14 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             case "CUInt16Array::size"_h:
             case "CUInt32Array::size"_h:
             case "CUInt64Array::size"_h:
+            case "Float16Array::size"_h:
+            case "BFloat16Array::size"_h:
             case "Float32Array::size"_h:
-            case "Float64Array::size"_h: {
+            case "Float64Array::size"_h:
+            case "Float128Array::size"_h:
+            case "Float256Array::size"_h:
+            case "Float512Array::size"_h:
+            case "Float1024Array::size"_h: {
                 if (args[0].complex_value) {
                     try {
                         if (args[0].type == DataType::INT8_ARRAY) {
@@ -5463,11 +5627,29 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                         } else if (args[0].type == DataType::UINT64_ARRAY || args[0].type == DataType::CUINT64_ARRAY) {
                             auto vec = args[0].getComplexData<std::vector<uint64_t>>();
                             return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
+                        } else if (args[0].type == DataType::FLOAT16_ARRAY) {
+                            auto vec = args[0].getComplexData<std::vector<float16_t>>();
+                            return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
+                        } else if (args[0].type == DataType::BFLOAT16_ARRAY) {
+                            auto vec = args[0].getComplexData<std::vector<bfloat16_t>>();
+                            return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
                         } else if (args[0].type == DataType::FLOAT32_ARRAY) {
                             auto vec = args[0].getComplexData<std::vector<float>>();
                             return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
                         } else if (args[0].type == DataType::FLOAT64_ARRAY) {
                             auto vec = args[0].getComplexData<std::vector<double>>();
+                            return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
+                        } else if (args[0].type == DataType::FLOAT128_ARRAY) {
+                            auto vec = args[0].getComplexData<std::vector<float128_t>>();
+                            return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
+                        } else if (args[0].type == DataType::FLOAT256_ARRAY) {
+                            auto vec = args[0].getComplexData<std::vector<float256_t>>();
+                            return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
+                        } else if (args[0].type == DataType::FLOAT512_ARRAY) {
+                            auto vec = args[0].getComplexData<std::vector<float512_t>>();
+                            return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
+                        } else if (args[0].type == DataType::FLOAT1024_ARRAY) {
+                            auto vec = args[0].getComplexData<std::vector<float1024_t>>();
                             return Value::createNumberWithType(static_cast<uint64_t>(vec.size()), NumericType::UINT64);
                         }
                     } catch (...) {
@@ -6092,6 +6274,16 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
                     result = index < a.size() ? Value::createNumberWithType(a[index], left.type == DataType::UINT64_ARRAY ? NumericType::UINT64 : NumericType::CUINT64) : Value::createNull();
                     break;
                 }
+                case DataType::FLOAT16_ARRAY: {
+                    std::vector<float16_t> a = left.getComplexData<std::vector<float16_t>>();
+                    result = index < a.size() ? Value::createNumberWithType(a[index], NumericType::FLOAT16) : Value::createNull();
+                    break;
+                }
+                case DataType::BFLOAT16_ARRAY: {
+                    std::vector<bfloat16_t> a = left.getComplexData<std::vector<bfloat16_t>>();
+                    result = index < a.size() ? Value::createNumberWithType(a[index], NumericType::BFLOAT16) : Value::createNull();
+                    break;
+                }
                 case DataType::FLOAT32_ARRAY: {
                     std::vector<float> a = left.getComplexData<std::vector<float>>();
                     result = index < a.size() ? Value::createNumberWithType(a[index], NumericType::FLOAT32) : Value::createNull();
@@ -6100,6 +6292,26 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
                 case DataType::FLOAT64_ARRAY: {
                     std::vector<double> a = left.getComplexData<std::vector<double>>();
                     result = index < a.size() ? Value::createNumberWithType(a[index], NumericType::FLOAT64) : Value::createNull();
+                    break;
+                }
+                case DataType::FLOAT128_ARRAY: {
+                    std::vector<float128_t> a = left.getComplexData<std::vector<float128_t>>();
+                    result = index < a.size() ? Value::createNumberWithType(a[index], NumericType::FLOAT128) : Value::createNull();
+                    break;
+                }
+                case DataType::FLOAT256_ARRAY: {
+                    std::vector<float256_t> a = left.getComplexData<std::vector<float256_t>>();
+                    result = index < a.size() ? Value::createNumberWithType(a[index], NumericType::FLOAT256) : Value::createNull();
+                    break;
+                }
+                case DataType::FLOAT512_ARRAY: {
+                    std::vector<float512_t> a = left.getComplexData<std::vector<float512_t>>();
+                    result = index < a.size() ? Value::createNumberWithType(a[index], NumericType::FLOAT512) : Value::createNull();
+                    break;
+                }
+                case DataType::FLOAT1024_ARRAY: {
+                    std::vector<float1024_t> a = left.getComplexData<std::vector<float1024_t>>();
+                    result = index < a.size() ? Value::createNumberWithType(a[index], NumericType::FLOAT1024) : Value::createNull();
                     break;
                 }
                 case DataType::JSON_OBJECT:
@@ -8557,83 +8769,131 @@ std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const
     throw std::runtime_error("Cannot access property '" + propName + "' on non-object at " + Utility::position(currentToken().start, input));
 }
 Value Parser::accessIndex(const Value& arr, size_t index) {
-    if (arr.type == DataType::JSON_ARRAY) {
-        if (index < arr.array_elements.size()) {
-            return arr.array_elements[index];
+    switch (arr.type) {
+        case DataType::JSON_ARRAY: {
+            if (index < arr.array_elements.size()) {
+                return arr.array_elements[index];
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::INT8_ARRAY) {
-        std::vector<int8_t> a = arr.getComplexData<std::vector<int8_t>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], NumericType::INT8);
+        case DataType::INT8_ARRAY: {
+            std::vector<int8_t> a = arr.getComplexData<std::vector<int8_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::INT8);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::INT16_ARRAY) {
-        std::vector<int16_t> a = arr.getComplexData<std::vector<int16_t>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], NumericType::INT16);
+        case DataType::INT16_ARRAY: {
+            std::vector<int16_t> a = arr.getComplexData<std::vector<int16_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::INT16);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::INT32_ARRAY) {
-        std::vector<int32_t> a = arr.getComplexData<std::vector<int32_t>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], NumericType::INT32);
+        case DataType::INT32_ARRAY: {
+            std::vector<int32_t> a = arr.getComplexData<std::vector<int32_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::INT32);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::INT64_ARRAY) {
-        std::vector<int64_t> a = arr.getComplexData<std::vector<int64_t>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], NumericType::INT64);
+        case DataType::INT64_ARRAY: {
+            std::vector<int64_t> a = arr.getComplexData<std::vector<int64_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::INT64);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::UINT8_ARRAY || arr.type == DataType::CUINT8_ARRAY) {
-        std::vector<uint8_t> a = arr.getComplexData<std::vector<uint8_t>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], arr.type == DataType::UINT8_ARRAY ? NumericType::UINT8 : NumericType::CUINT8);
+        case DataType::UINT8_ARRAY:
+        case DataType::CUINT8_ARRAY: {
+            std::vector<uint8_t> a = arr.getComplexData<std::vector<uint8_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], arr.type == DataType::UINT8_ARRAY ? NumericType::UINT8 : NumericType::CUINT8);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::UINT16_ARRAY || arr.type == DataType::CUINT16_ARRAY) {
-        std::vector<uint16_t> a = arr.getComplexData<std::vector<uint16_t>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], arr.type == DataType::UINT16_ARRAY ? NumericType::UINT16 : NumericType::CUINT16);
+        case DataType::UINT16_ARRAY:
+        case DataType::CUINT16_ARRAY: {
+            std::vector<uint16_t> a = arr.getComplexData<std::vector<uint16_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], arr.type == DataType::UINT16_ARRAY ? NumericType::UINT16 : NumericType::CUINT16);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::UINT32_ARRAY || arr.type == DataType::CUINT32_ARRAY) {
-        std::vector<uint32_t> a = arr.getComplexData<std::vector<uint32_t>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], arr.type == DataType::UINT32_ARRAY ? NumericType::UINT32 : NumericType::CUINT32);
+        case DataType::UINT32_ARRAY:
+        case DataType::CUINT32_ARRAY: {
+            std::vector<uint32_t> a = arr.getComplexData<std::vector<uint32_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], arr.type == DataType::UINT32_ARRAY ? NumericType::UINT32 : NumericType::CUINT32);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::UINT64_ARRAY || arr.type == DataType::CUINT64_ARRAY) {
-        std::vector<uint64_t> a = arr.getComplexData<std::vector<uint64_t>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], arr.type == DataType::UINT64_ARRAY ? NumericType::UINT64 : NumericType::CUINT64);
+        case DataType::UINT64_ARRAY:
+        case DataType::CUINT64_ARRAY: {
+            std::vector<uint64_t> a = arr.getComplexData<std::vector<uint64_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], arr.type == DataType::UINT64_ARRAY ? NumericType::UINT64 : NumericType::CUINT64);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::FLOAT32_ARRAY) {
-        std::vector<float> a = arr.getComplexData<std::vector<float>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], NumericType::FLOAT32);
+        case DataType::FLOAT16_ARRAY: {
+            std::vector<float16_t> a = arr.getComplexData<std::vector<float16_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::FLOAT16);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
-    }
-    if (arr.type == DataType::FLOAT64_ARRAY) {
-        std::vector<double> a = arr.getComplexData<std::vector<double>>();
-        if (index < a.size()) {
-            return Value::createNumberWithType(a[index], NumericType::FLOAT64);
+        case DataType::BFLOAT16_ARRAY: {
+            std::vector<bfloat16_t> a = arr.getComplexData<std::vector<bfloat16_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::BFLOAT16);
+            }
+            return Value::createNull();
         }
-        return Value::createNull();
+        case DataType::FLOAT32_ARRAY: {
+            std::vector<float> a = arr.getComplexData<std::vector<float>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::FLOAT32);
+            }
+            return Value::createNull();
+        }
+        case DataType::FLOAT64_ARRAY: {
+            std::vector<double> a = arr.getComplexData<std::vector<double>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::FLOAT64);
+            }
+            return Value::createNull();
+        }
+        case DataType::FLOAT128_ARRAY: {
+            std::vector<float128_t> a = arr.getComplexData<std::vector<float128_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::FLOAT128);
+            }
+            return Value::createNull();
+        }
+        case DataType::FLOAT256_ARRAY: {
+            std::vector<float256_t> a = arr.getComplexData<std::vector<float256_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::FLOAT256);
+            }
+            return Value::createNull();
+        }
+        case DataType::FLOAT512_ARRAY: {
+            std::vector<float512_t> a = arr.getComplexData<std::vector<float512_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::FLOAT512);
+            }
+            return Value::createNull();
+        }
+        case DataType::FLOAT1024_ARRAY: {
+            std::vector<float1024_t> a = arr.getComplexData<std::vector<float1024_t>>();
+            if (index < a.size()) {
+                return Value::createNumberWithType(a[index], NumericType::FLOAT1024);
+            }
+            return Value::createNull();
+        }
+        default: throw std::runtime_error("Cannot access index " + std::to_string(index) + " on non-array at " + Utility::position(currentToken().start, input));
     }
-    throw std::runtime_error("Cannot access index " + std::to_string(index) + " on non-array at " + Utility::position(currentToken().start, input));
 }
 std::vector<Value> Parser::parseArguments(bool doExecute) {
     std::vector<Value> args;

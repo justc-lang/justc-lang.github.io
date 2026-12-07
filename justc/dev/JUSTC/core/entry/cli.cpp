@@ -290,11 +290,17 @@ https://just.js.org/justc
 https://juststudio.is-a.dev
 
 Dependencies:
-  JUSTC uses C++ as its implementation language.
-  The entire project requires C++17.
+  JUSTC is implemented in C++17. Building the project requires a compiler
+  supporting C++17 on Linux Ubuntu and C++20 on Windows.
   JUSTC incorporates code from the following open-source projects:
 
-  Core Dependencies (Native Builds - Linux/macOS/Windows):
+  Core Dependencies (Native Builds - Windows/Ubuntu):
+    - Boost by Beman Dawes, Dave Abrahams, and the Boost Community.
+      Licensed under the Boost Software License 1.0.
+      https://boost.org/
+    - bzip2 by Julian Seward - Licensed under the bzip2 and libbzip2 License:
+      Copyright (c) 1996-2019 Julian R. Seward.
+      https://sourceware.org/git/?p=bzip2.git;a=blob;f=LICENSE;hb=HEAD
     - Cereal by iLab @ USC - Licensed under the BSD-3-Clause License:
       Copyright (c) 2013-2022, Randolph Voorhies, Shane Grant.
       https://github.com/USCiLab/cereal/blob/master/LICENSE
@@ -309,9 +315,15 @@ Dependencies:
       Copyright (c) 2019-2025 Roblox Corporation.
       Copyright (c) 1994-2019 Lua.org, PUC-Rio.
       https://github.com/luau-lang/luau/blob/master/LICENSE.txt
+    - LZ4 by Yann Collet - Licensed under the BSD-2-Clause License:
+      Copyright (c) 2011-2020, Yann Collet. All rights reserved.
+      https://github.com/lz4/lz4/blob/dev/lib/LICENSE
     - nlohmann/json by Niels Lohmann - Licensed under the MIT License:
       Copyright (c) 2013-2026 Niels Lohmann.
       https://github.com/nlohmann/json/blob/develop/LICENSE.MIT
+    - Promise-cpp by xhawk18 - Licensed under the MIT License:
+      Copyright (c) 2018 xhawk18@gmail.com.
+      https://github.com/xhawk18/promise-cpp/blob/master/LICENSE.md
     - QuickJS by bellard - Licensed under the MIT License:
       Copyright (c) 2017-2021 Fabrice Bellard.
       Copyright (c) 2017-2021 Charlie Gordon.
@@ -319,6 +331,21 @@ Dependencies:
     - QuickJS CMake by Rob Loach - Licensed under the MIT License:
       Copyright (c) 2022 Rob Loach.
       https://github.com/RobLoach/quickjs-cmake/blob/master/LICENSE
+    - Snappy by Google - Licensed under the BSD-3-Clause License:
+      Copyright (c) 2011, Google Inc. All rights reserved.
+    - XZ Utils by The XZ Utils authors and contributors.
+      Licensing varies by component and version.
+      See https://github.com/tukaani-project/xz/blob/master/COPYING
+    - zlib by Jean-loup Gailly and Mark Adler.
+      Licensed under the zlib License.
+      Copyright (c) 1995-2026 Jean-loup Gailly and Mark Adler.
+      https://github.com/madler/zlib/blob/develop/LICENSE
+    - Zstandard by Meta.
+      Dual-licensed under the BSD License or GPLv2.
+      Used under the BSD License in JUSTC:
+      Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+      https://github.com/facebook/zstd/blob/dev/LICENSE
+      https://github.com/facebook/zstd/blob/dev/COPYING
 
   WebAssembly:
     Does not use CPR (HTTP Requests support via XHR API)
@@ -326,17 +353,18 @@ Dependencies:
     Does not use QuickJS and QuickJS CMake
     Does not use ICU (Unicode support via Intl API)
 
-  Reference / Inspiration:
-    - Lua by PUC-Rio - Licensed under the MIT License:
-      Copyright (c) 1994-2025 Lua.org, PUC-Rio.
-      https://www.lua.org/license.html
-      (Luau is a fork of Lua)
+  Build type 1 and build type 3:
+    Does not use Luau
+
+  Build type 2 and build type 3:
+    Does not use Cereal
 
 Acknowledgements:
   - JavaScript is a trademark of Oracle Corporation.
     For more information, see https://www.oracle.com/legal/trademarks/
   - Special thanks to the authors and maintainers of:
-    Cereal, CPR, ICU, Lua, Luau, nlohmann/json, QuickJS and QuickJS CMake
+    Boost, bzip2, Cereal, CPR, ICU, Luau, LZ4, nlohmann/json, Promise-cpp,
+    QuickJS, QuickJS CMake, Snappy, XZ Utils, zlib and Zstandard
     for their excellent work, which made JUSTC possible.
 
 )" << std::endl;

@@ -18,7 +18,7 @@ JUSTC is a free and open-source software, made for Just an Ultimate Site Tool, t
 - JUSTC is **compilable** to `.justb` (JUSTB);
 - **Interpretable**;
 - **Serializable** to JSON, JUSTO, XML, YAML;
-- **Cross-platform**: Windows, Ubuntu, macOS, WebAssembly (JavaScript&nbsp;- Node.js and browsers).
+- **Cross-platform**: Windows, Ubuntu, WebAssembly (JavaScript&nbsp;- Node.js and browsers).
 
 # Quick Start
 
@@ -107,14 +107,18 @@ Attribution making use of the [JUSTC logo](https://github.com/js-just/website/bl
 ---
 
 # Dependencies
-JUSTC uses C++ as its implementation language. The entire project requires C++17.
+JUSTC is implemented in C++17. Building the project requires a compiler supporting C++17 on Linux Ubuntu and C++20 on Windows.
 
 JUSTC incorporates code from the following open-source projects:
 
-### Core Dependencies (Native Builds - Windows/Ubuntu/macOS)
+### Core Dependencies (Native Builds - Windows/Ubuntu)
+
+- [Boost](https://boost.org/) by Beman Dawes, Dave Abrahams, and the Boost Community — Licensed under the Boost Software License 1.0: <br>
+Copyright belongs to the respective individual library authors. <br>
+https://boost.org/
 
 - [bzip2](https://sourceware.org/bzip2/) by Julian Seward — Licensed under the bzip2 and libbzip2 License: <br>
-Copyright (C) 1996-2019 Julian R. Seward. <br>
+Copyright (c) 1996-2019 Julian R. Seward. <br>
 https://sourceware.org/git/?p=bzip2.git;a=blob;f=LICENSE;hb=HEAD
 
 - [Cereal](https://github.com/USCiLab/cereal) by [iLab @ USC](https://github.com/USCiLab) — Licensed under the BSD-3-Clause license: <br>
@@ -157,7 +161,7 @@ Copyright (c) 2022 Rob Loach. <br>
 https://github.com/RobLoach/quickjs-cmake/blob/master/LICENSE
 
 - [Snappy](https://github.com/google/snappy) by [Google](https://github.com/google) — Licensed under the BSD-3-Clause license: <br>
-Copyright 2011, Google Inc. All rights reserved. <br>
+Copyright (c) 2011, Google Inc. All rights reserved. <br>
 
 - [XZ Utils](https://github.com/tukaani-project/xz) by The XZ Utils authors and contributors — Licensing varies by component and version. <br>
 See the [official licensing information](https://github.com/tukaani-project/xz/blob/master/COPYING).
@@ -183,12 +187,6 @@ https://github.com/facebook/zstd/blob/dev/COPYING
 ### Build type 2 and build type 3
 - Does **not** use Cereal
 
-### Reference / Inspiration
-- [Lua](https://www.lua.org/) by [PUC-Rio](https://www.puc-rio.br/) — Licensed under the MIT License:
-  Copyright (c) 1994-2025 Lua.org, PUC-Rio.
-  https://www.lua.org/license.html
-  (*Luau is a fork of Lua*)
-
 ---
 
 # Acknowledgements
@@ -197,7 +195,7 @@ https://github.com/facebook/zstd/blob/dev/COPYING
   For more information, see https://www.oracle.com/legal/trademarks/
 
 - Special thanks to the authors and maintainers of:
-  **bzip2**, **Cereal**, **CPR**, **ICU**, **Lua**, 
+  **Boost**, **bzip2**, **Cereal**, **CPR**, **ICU**, 
   **Luau**, **LZ4**, **nlohmann/json**, **Promise-cpp**, 
   **QuickJS**, **QuickJS CMake**, **Snappy**, **XZ Utils**,
   **zlib** and **Zstandard**

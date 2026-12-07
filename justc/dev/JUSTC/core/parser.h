@@ -256,10 +256,10 @@ inline std::string dataTypeToString(DataType type) {
         case DataType::UINT16_ARRAY:    return "UInt16 Array";
         case DataType::UINT32_ARRAY:    return "UInt32 Array";
         case DataType::UINT64_ARRAY:    return "UInt64 Array";
-        case DataType::CUINT8_ARRAY:    return "UInt8 clamped Array";
-        case DataType::CUINT16_ARRAY:   return "UInt16 clamped Array";
-        case DataType::CUINT32_ARRAY:   return "UInt32 clamped Array";
-        case DataType::CUINT64_ARRAY:   return "UInt32 clamped Array";
+        case DataType::CUINT8_ARRAY:    return "Clamped UInt8 Array";
+        case DataType::CUINT16_ARRAY:   return "Clamped UInt16 Array";
+        case DataType::CUINT32_ARRAY:   return "Clamped UInt32 Array";
+        case DataType::CUINT64_ARRAY:   return "Clamped UInt64 Array";
         case DataType::FLOAT16_ARRAY:   return "Float16 Array";
         case DataType::BFLOAT16_ARRAY:  return "Brain Float16 Array";
         case DataType::FLOAT32_ARRAY:   return "Float32 Array";
