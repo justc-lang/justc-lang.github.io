@@ -701,10 +701,34 @@ struct Value {
     }
 
     bool isObject() const {
-        return type == DataType::JUSTC_OBJECT ||
-               type == DataType::JSON_OBJECT ||
-               type == DataType::JSON_ARRAY ||
-               type == DataType::ENUM;
+        switch (type) {
+            case DataType::JUSTC_OBJECT:
+            case DataType::JSON_OBJECT:
+            case DataType::JSON_ARRAY:
+            case DataType::ENUM:
+            case DataType::INT8_ARRAY:
+            case DataType::INT16_ARRAY:
+            case DataType::INT32_ARRAY:
+            case DataType::INT64_ARRAY:
+            case DataType::UINT8_ARRAY:
+            case DataType::UINT16_ARRAY:
+            case DataType::UINT32_ARRAY:
+            case DataType::UINT64_ARRAY:
+            case DataType::CUINT8_ARRAY:
+            case DataType::CUINT16_ARRAY:
+            case DataType::CUINT32_ARRAY:
+            case DataType::CUINT64_ARRAY:
+            case DataType::FLOAT16_ARRAY:
+            case DataType::BFLOAT16_ARRAY:
+            case DataType::FLOAT32_ARRAY:
+            case DataType::FLOAT64_ARRAY:
+            case DataType::FLOAT128_ARRAY:
+            case DataType::FLOAT256_ARRAY:
+            case DataType::FLOAT512_ARRAY:
+            case DataType::FLOAT1024_ARRAY:
+                return true;
+            default: return false;
+        }
     }
     Property* getProperty(const std::string& name);
     Value* getArrayElement(size_t index);
