@@ -287,6 +287,19 @@ public:
     static To bitCast(const From& from);
 
     static uint64_t checkPointer(const Value& val);
+
+    static Value add(const Value& left, const Value& right);
+    static Value sub(const Value& left, const Value& right);
+    static Value mul(const Value& left, const Value& right);
+    static Value div(const Value& left, const Value& right);
+    static Value xor_(const Value& left, const Value& right);
+    static Value and_(const Value& left, const Value& right);
+    static Value or_(const Value& left, const Value& right);
+    static Value not_(const Value& val);
+    static Value lshift(const Value& left, const Value& right);
+    static Value rshift(const Value& left, const Value& right);
+    static Value pow(const Value& left, const Value& right);
+    static Value fmod(const Value& left, const Value& right);
 };
 class UnicodeUtility {
 public:

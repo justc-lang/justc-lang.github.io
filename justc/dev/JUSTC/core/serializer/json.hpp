@@ -37,6 +37,7 @@ public:
     static std::string serialize(const std::vector<LogEntry>& logs);
     static std::string serialize(const std::vector<std::vector<std::string>>& importLogs);
     static std::string escapeJsonString(const std::string& str);
+    static std::string checkJsonNumber(const std::string& str);
 
 private:
     static std::string valueToJson(const Value& value);

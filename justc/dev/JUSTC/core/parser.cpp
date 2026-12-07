@@ -5883,7 +5883,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
         } else if (right.type == DataType::STRING) {
             throw std::runtime_error("Cannot add " + Utility::value2string(left) + " to string at " + Utility::position(currentToken().start, input));
         } else if (left.type == DataType::NUMBER && right.type == DataType::NUMBER) {
-            result = numberToValue(left.toNumber() + right.toNumber());
+            result = Utility::add(left, right);
         } else if (left.type == DataType::UNKNOWN) {
             result = stringToValue(Utility::stringAdd(left.name, Utility::value2string(right)));
         } else if (right.type == DataType::UNKNOWN) {
@@ -5896,7 +5896,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
         if (left.type == DataType::UNKNOWN && Utility::checkNumbers(right, Value::createNumber(0.0))) {
             result = numberToValue(-right.toNumber());
         } else if (Utility::checkNumbers(left, right)) {
-            result = numberToValue(left.toNumber() - right.toNumber());
+            result = Utility::sub(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringSub(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -5911,7 +5911,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == "*") {
         if (Utility::checkNumbers(left, right)) {
-            result = numberToValue(left.toNumber() * right.toNumber());
+            result = Utility::mul(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringMul(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -5926,13 +5926,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == "/" || (op == ":" && Utility::checkNumber(right))) {
         if (Utility::checkNumbers(left, right)) {
-            double divisor = right.toNumber();
-            if (divisor == 0) {
-                result.type = DataType::INFINITE;
-                result.name = "infinity";
-            } else {
-                result = numberToValue(left.toNumber() / divisor);
-            }
+            result = Utility::div(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringDiv(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -5947,7 +5941,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == "**") {
         if (Utility::checkNumbers(left, right)) {
-            result = numberToValue(std::pow(left.toNumber(), right.toNumber()));
+            result = Utility::pow(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringPow(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -5962,7 +5956,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == "%") {
         if (Utility::checkNumbers(left, right)) {
-            result = numberToValue(std::fmod(left.toNumber(), right.toNumber()));
+            result = Utility::fmod(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringFMod(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -6000,9 +5994,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
 
     else if (op == "&" || op == "AND") {
         if (Utility::checkNumbers(left, right)) {
-            int leftInt = static_cast<int>(left.toNumber());
-            int rightInt = static_cast<int>(right.toNumber());
-            result = numberToValue(leftInt & rightInt);
+            result = Utility::and_(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringAnd(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -6021,9 +6013,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == "|" || op == "OR") {
         if (Utility::checkNumbers(left, right)) {
-            int leftInt = static_cast<int>(left.toNumber());
-            int rightInt = static_cast<int>(right.toNumber());
-            result = numberToValue(leftInt | rightInt);
+            result = Utility::or_(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringOr(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -6042,9 +6032,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == "^" || op == "XOR") {
         if (Utility::checkNumbers(left, right)) {
-            int leftInt = static_cast<int>(left.toNumber());
-            int rightInt = static_cast<int>(right.toNumber());
-            result = numberToValue(leftInt ^ rightInt);
+            result = Utility::xor_(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringXor(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -6059,8 +6047,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == "~" || op == "NOT") {
         if (Utility::checkNumber(right)) {
-            int num = static_cast<int>(right.toNumber());
-            result = numberToValue(~num);
+            result = Utility::not_(right);
         } else if (right.type == DataType::STRING) {
             result = stringToValue(Utility::stringNot(right.toString()));
         } else if (right.type == DataType::UNKNOWN) {
@@ -6071,9 +6058,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == "<<") {
         if (Utility::checkNumbers(left, right)) {
-            int leftInt = static_cast<int>(left.toNumber());
-            int rightInt = static_cast<int>(right.toNumber());
-            result = numberToValue(leftInt << rightInt);
+            result = Utility::lshift(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringLShift(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {
@@ -6088,9 +6073,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     }
     else if (op == ">>") {
         if (Utility::checkNumbers(left, right)) {
-            int leftInt = static_cast<int>(left.toNumber());
-            int rightInt = static_cast<int>(right.toNumber());
-            result = numberToValue(leftInt >> rightInt);
+            result = Utility::rshift(left, right);
         } else if (left.type == DataType::STRING && right.type == DataType::STRING) {
             result = stringToValue(Utility::stringRShift(left.toString(), right.toString()));
         } else if (left.type == DataType::STRING && right.type == DataType::UNKNOWN) {

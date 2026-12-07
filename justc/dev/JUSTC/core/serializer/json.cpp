@@ -74,6 +74,17 @@ std::string JsonSerializer::escapeJsonString(const std::string& str) {
     return ss.str();
 }
 
+std::string JsonSerializer::checkJsonNumber(const std::string& str) {
+    if (str == "inf") {
+        return "\"Infinity\"";
+    } else if (str == "-inf") {
+        return "\"-Infinity\"";
+    } else if (str == "nan") {
+        return "\"NaN\"";
+    }
+    return str;
+}
+
 std::string JsonSerializer::valueToJson(const Value& value) {
     switch (value.type) {
         case DataType::JUSTC_OBJECT:
@@ -104,7 +115,7 @@ std::string JsonSerializer::valueToJson(const Value& value) {
         case DataType::HEXADECIMAL:
         case DataType::BINARY:
         case DataType::OCTAL:
-            return Utility::numberValue2string(value);
+            return checkJsonNumber(Utility::numberValue2string(value));
         case DataType::STRING:
         case DataType::LINK:
         case DataType::PATH:
@@ -118,6 +129,8 @@ std::string JsonSerializer::valueToJson(const Value& value) {
             return "\"NaN\"";
         case DataType::INFINITE:
             return "\"Infinity\"";
+        case DataType::NINFINITE:
+            return "\"-Infinity\"";
         case DataType::BINARY_DATA: {
             std::stringstream ss;
             ss << "[";

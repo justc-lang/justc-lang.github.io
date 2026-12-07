@@ -124,5 +124,8 @@ const std::vector<std::string> builtinfunctions = {
     "Int64Array::size", "UInt8Array::size", "UInt16Array::size",
     "UInt32Array::size", "UInt64Array::size", "CUInt8Array::size", 
     "CUInt16Array::size", "CUInt32Array::size", "CUInt64Array::size",
-    "Float32Array::size", "Float64Array::size",
+    "Float32Array::size", "Float64Array::size", "Float16Array::size",
+    "BFloat16Array::size", "Float128Array::size",
+    "Float256Array::size", "Float512Array::size",
+    "Float1024Array::size",
 };
