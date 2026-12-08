@@ -131,6 +131,8 @@ std::string JsonSerializer::valueToJson(const Value& value) {
             return "\"Infinity\"";
         case DataType::NINFINITE:
             return "\"-Infinity\"";
+        case DataType::LAZY:
+            return "\"undefined\"";
         case DataType::BINARY_DATA: {
             std::stringstream ss;
             ss << "[";

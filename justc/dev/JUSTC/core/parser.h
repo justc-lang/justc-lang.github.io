@@ -188,6 +188,7 @@ enum class DataType : int8_t {
     ENUM            = 33,
     POINTER         = 34,
     NINFINITE       = 35,
+    LAZY            = 36,
 
     INT8_ARRAY      =-2,
     INT16_ARRAY     =-3,
@@ -1319,9 +1320,9 @@ private:
     ASTNode parseStatement(bool doExecute);
     bool CanIgnoreNoAssignmentOperator();
     Value makeValue(Value value, bool b);
-    ASTNode parseGlobal(bool doExecute, bool constant = false);
+    ASTNode parseGlobal(bool doExecute, bool constant = false, bool lazy = false);
     Value typedNumberPPMM(const Value& var);
-    ASTNode parseVariableDeclaration(bool doExecute, bool constant = false, bool local = false, bool global = false);
+    ASTNode parseVariableDeclaration(bool doExecute, bool constant = false, bool local = false, bool global = false, bool lazy = false);
     ASTNode parseCommand(bool doExecute);
     ASTNode parseScopeCommand();
     ASTNode parseOutputCommand();
@@ -1393,6 +1394,7 @@ private:
 
     Value parseFunctionDeclaration(bool doExecute, std::string funcName = "anonymous", bool requireName = true);
     Value emptyJUSTC();
+    bool canCall(const DataType& t);
 
     Value parseCondition(bool doExecute, bool wasIsolated = false, bool skip_ = false);
     Value i2v(Value fromIsolated);
@@ -1489,7 +1491,7 @@ private:
     void enterScope();
     void exitScope();
     void setLocal(uint64_t scope, const std::string& name, const Value& value, bool isConst = false);
-    Value getLocal(uint64_t scope, const std::string& name) const;
+    Value getLocal(uint64_t scope, const std::string& name);
     bool hasLocal(uint64_t scope, const std::string& name) const;
     bool isLocalConst(uint64_t scope, const std::string& name) const;
     Value resolveVariableValueWithScopes(const std::string& varName, const bool unknownIsString);
@@ -1525,6 +1527,9 @@ private:
 
     std::string makeLog(const std::string& log);
     std::string makeCompilerError(const std::string& error, const bool level = true);
+
+    Value lazy(const Value& val);
+    void skipExpression();
 
 public:
     static std::string getCurrentTimestamp();
@@ -1576,6 +1581,7 @@ public:
     void clearUserFunctions_();
     Value createFunction(std::function<Value(const std::vector<Value>&)> func, const std::string& name = "");
     Value createFunction(std::function<Value(const std::vector<Value>&)> func, const uint32_t& hash);
+    Value createLazy(std::function<Value(const std::vector<Value>&)> func, const std::string& name = "");
     bool isFunctionValue(const Value& value) const;
     bool isFunctionId(const std::string& name) const;
     uint64_t extractFunctionId(const std::string& name) const;

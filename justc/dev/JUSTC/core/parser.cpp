@@ -2427,43 +2427,87 @@ ASTNode Parser::parseStatement(bool doExecute) {
     } else if (match("keyword", "const") && !isJSONArray) {
         advance();
         bool isLocal = false;
+        bool isLazy = false;
+        if (match("keyword", "lazy")) {
+            advance();
+            isLazy = true;
+        }
         if (match("keyword", "global")) {
             advance();
-            return parseGlobal(doExecute, true);
+            if (!isLazy && match("keyword", "lazy")) {
+                advance();
+                isLazy = true;
+            }
+            return parseGlobal(doExecute, true, isLazy);
         } else if (match("keyword", "local")) {
             advance();
             isLocal = true;
         }
-        return parseVariableDeclaration(doExecute, true, isLocal);
+        if (!isLazy && match("keyword", "lazy")) {
+            advance();
+            isLazy = true;
+        }
+        return parseVariableDeclaration(doExecute, true, isLocal, isLazy);
     } else if (match("keyword", "var") && !isJSONArray) {
         advance();
         bool isLocal = false;
+        bool isLazy = false;
+        if (match("keyword", "lazy")) {
+            advance();
+            isLazy = true;
+        }
         if (match("keyword", "global")) {
             advance();
-            return parseGlobal(doExecute);
+            if (!isLazy && match("keyword", "lazy")) {
+                advance();
+                isLazy = true;
+            }
+            return parseGlobal(doExecute, false, isLazy);
         } else if (match("keyword", "local")) {
             advance();
             isLocal = true;
         }
-        return parseVariableDeclaration(doExecute, false, isLocal);
+        if (!isLazy && match("keyword", "lazy")) {
+            advance();
+            isLazy = true;
+        }
+        return parseVariableDeclaration(doExecute, false, isLocal, isLazy);
     } else if (match("keyword", "global") && !isJSONArray) {
         advance();
         bool isConst = false;
+        bool isLazy = false;
+        if (match("keyword", "lazy")) {
+            advance();
+            isLazy = true;
+        }
         if (match("keyword", "var")) advance();
         else if (match("keyword", "const")) {
             advance();
             isConst = true;
         }
-        return parseGlobal(doExecute, isConst);
+        if (!isLazy && match("keyword", "lazy")) {
+            advance();
+            isLazy = true;
+        }
+        return parseGlobal(doExecute, isConst, isLazy);
     } else if (match("keyword", "local") && !isJSONArray) {
         advance();
         bool isConst = false;
+        bool isLazy = false;
+        if (match("keyword", "lazy")) {
+            advance();
+            isLazy = true;
+        }
         if (match("keyword", "var")) advance();
         else if (match("keyword", "const")) {
             advance();
             isConst = true;
         }
-        return parseVariableDeclaration(doExecute, isConst, true);
+        if (!isLazy && match("keyword", "lazy")) {
+            advance();
+            isLazy = true;
+        }
+        return parseVariableDeclaration(doExecute, isConst, true, isLazy);
     } else if (match("keyword", "set") && !isJSONArray) {
         advance();
         ASTNode set("SET", currentToken().value, currentToken().start);
@@ -2471,24 +2515,54 @@ ASTNode Parser::parseStatement(bool doExecute) {
         set.value = newValue;
         set.identifier = newValue.name;
         return set;
+    } else if (match("keyword", "lazy") && !isJSONArray) {
+        advance();
+        bool isConst = false;
+        bool isLocal = false;
+        bool isGlobal = false;
+        if (match("keyword", "local")) {
+            advance();
+            isLocal = true;
+        } else if (match("keyword", "global")) {
+            advance();
+            isGlobal = true;
+        }
+        if (match("keyword", "var")) advance();
+        else if (match("keyword", "const")) {
+            advance();
+            isConst = true;
+        }
+        return isGlobal ? parseGlobal(doExecute, isConst, true) : parseVariableDeclaration(doExecute, isConst, isLocal, true);
     } else {
         return parseCommand(doExecute);
     }
 }
-ASTNode Parser::parseGlobal(bool doExecute, bool constant) {
+ASTNode Parser::parseGlobal(bool doExecute, bool constant, bool lazy) {
     ASTNode global("GLOBAL", currentToken().value, currentToken().start);
     if (match("keyword", "function") || match("keyword", "isolated")) {
         Value funcValue = parseFunctionDeclaration(doExecute);
-        global.value = funcValue;
         global.identifier = funcValue.name;
         global.constant = constant;
+        if (lazy) {
+            global.value = createLazy([funcValue](const std::vector<Value>& args) -> Value {
+                return funcValue;
+            }, funcValue.name);
+        } else {
+            global.value = funcValue;
+        }
     } else if (match("keyword", "struct") || match("keyword", "class") || match("keyword", "enum")) {
         Value structVal = parseStructDeclaration(doExecute);
-        global.value = structVal;
         global.identifier = structVal.name;
         global.constant = constant;
+        if (lazy) {
+            global.value = createLazy([structVal](const std::vector<Value>& args) -> Value {
+                return structVal;
+            }, structVal.name);
+        } else {
+            global.value = structVal;
+        }
     } else {
-        global = parseVariableDeclaration(doExecute, constant, false, true);
+        global = parseVariableDeclaration(doExecute, constant, false, true, lazy);
     }
     global.type = "GLOBAL";
     registerGlobal(global.identifier, global.value, constant, true);
@@ -2596,7 +2670,19 @@ Value Parser::typedNumberPPMM(const Value& var) {
             return Value::createNumberWithType(var.getNumericValue<double>() + (match("++") ? 1.0 : -1.0), NumericType::FLOAT64);
     }
 }
-ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool local, bool global) {
+void Parser::skipExpression() {
+    bool done = false;
+    size_t sp = currentToken().start;
+    while (!isEnd()) {
+        if (match(";") && !isInBracketedExpression()) {
+            done = true;
+            break;
+        }
+        advance();
+    }
+    if (!done) throw std::runtime_error("Unable to skip lazy-evaluated expression at " + Utility::position(sp, input));
+}
+ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool local, bool global, bool lazy) {
     std::string cpptype = DEFAULT_CPP_TYPE;
     if (isCPPType() || isStruct(currentToken().value).first || isClass(currentToken().value).first) {
         cpptype = currentToken().value;
@@ -2669,7 +2755,14 @@ ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool loc
         bool interpolation = match("string_i") || match("string_ri");
         if (!match("identifier") && !match("string") && !match("link") && !match("string_i") && !match("string_ri")) {
             // then `:` and `=` are the same
-            Value exprValue = applyCPPTypeDeclaration(parseExpression(doExecute), cpptype, DataType::UNKNOWN, doExecute);
+            size_t currPos = position;
+            Value exprValue = lazy ? createLazy([this, doExecute, cpptype, currPos](const std::vector<Value>& args) -> Value {
+                size_t actualPos = this->position;
+                this->position = currPos;
+                Value l = this->applyCPPTypeDeclaration(this->parseExpression(doExecute), cpptype, DataType::UNKNOWN, doExecute);
+                this->position = actualPos;
+                return l;
+            }, identifier) : applyCPPTypeDeclaration(parseExpression(doExecute), cpptype, DataType::UNKNOWN, doExecute);
             node.value = exprValue;
             extractReferences(exprValue, node.references);
 
@@ -2684,13 +2777,21 @@ ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool loc
                 handleBuiltinVariableAssignment(identifier, exprValue, currentToken().start);
             }
 
+            if (lazy) skipExpression();
             return node;
         }
         try {
             node.typeDeclaration = Utility::typeDeclaration2dataType(interpolation ? parseStringInterpolation(doExecute) : typeDecl, Utility::position(currentToken().start, input));
         } catch (...) {
             // then `:` and `=` are the same
-            Value exprValue = applyCPPTypeDeclaration(parseExpression(doExecute), cpptype, DataType::UNKNOWN, doExecute);
+            size_t currPos = position;
+            Value exprValue = lazy ? createLazy([this, doExecute, cpptype, currPos](const std::vector<Value>& args) -> Value {
+                size_t actualPos = this->position;
+                this->position = currPos;
+                Value l = this->applyCPPTypeDeclaration(this->parseExpression(doExecute), cpptype, DataType::UNKNOWN, doExecute);
+                this->position = actualPos;
+                return l;
+            }, identifier) : applyCPPTypeDeclaration(parseExpression(doExecute), cpptype, DataType::UNKNOWN, doExecute);
             node.value = exprValue;
             extractReferences(exprValue, node.references);
 
@@ -2705,6 +2806,7 @@ ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool loc
                 handleBuiltinVariableAssignment(identifier, exprValue, currentToken().start);
             }
 
+            if (lazy) skipExpression();
             return node;
         }
         if (!interpolation) advance();
@@ -2713,23 +2815,41 @@ ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool loc
     if (match("keyword", "is") || match("=") || match("-") || match("minus")) {
         assignOp = currentToken().value;
         advance();
-
-        Value exprValue = applyCPPTypeDeclaration(parseExpression(doExecute), cpptype, node.typeDeclaration, doExecute);
+        size_t currPos = position;
+        Value exprValue = lazy ? createLazy([this, doExecute, cpptype, node, currPos](const std::vector<Value>& args) -> Value {
+            size_t actualPos = this->position;
+            this->position = currPos;
+            Value l = this->applyCPPTypeDeclaration(this->parseExpression(doExecute), cpptype, node.typeDeclaration, doExecute);
+            this->position = actualPos;
+            return l;
+        }, identifier) : applyCPPTypeDeclaration(parseExpression(doExecute), cpptype, node.typeDeclaration, doExecute);
         node.value = exprValue;
         extractReferences(exprValue, node.references);
     }
     else if (match("keyword", "isn't") || match("!=")) {
         assignOp = currentToken().value;
         advance();
-
-        Value exprValue = applyCPPTypeDeclaration(parseExpression(doExecute), cpptype, node.typeDeclaration, doExecute);
-        exprValue = handleInequality(exprValue);
+        size_t currPos = position;
+        Value exprValue = lazy ? createLazy([this, doExecute, cpptype, node, currPos](const std::vector<Value>& args) -> Value {
+            size_t actualPos = this->position;
+            this->position = currPos;
+            Value l = this->handleInequality(this->applyCPPTypeDeclaration(this->parseExpression(doExecute), cpptype, node.typeDeclaration, doExecute));
+            this->position = actualPos;
+            return l;
+        }, identifier) : handleInequality(applyCPPTypeDeclaration(parseExpression(doExecute), cpptype, node.typeDeclaration, doExecute));
         node.value = exprValue;
         extractReferences(exprValue, node.references);
     }
     else if (match("keyword", "isif") || match("?")) {
         advance();
-        Value conditionalValue = parseConditional(doExecute);
+        size_t currPos = position;
+        Value conditionalValue = lazy ? createLazy([this, doExecute, currPos](const std::vector<Value>& args) -> Value {
+            size_t actualPos = this->position;
+            this->position = currPos;
+            Value l = this->parseCondition(doExecute);
+            this->position = actualPos;
+            return l;
+        }, identifier) : parseConditional(doExecute);
         node.value = conditionalValue;
         extractReferences(conditionalValue, node.references);
     }
@@ -2826,6 +2946,7 @@ ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool loc
         handleBuiltinVariableAssignment(identifier, node.value, currentToken().start);
     }
 
+    if (lazy) skipExpression();
     return node;
 }
 
@@ -6355,7 +6476,7 @@ Value Parser::evaluateExpression(const Value& left, const std::string& op, const
     else throw std::runtime_error(errmsg);
     if (result.type == DataType::UNKNOWN) throw std::runtime_error(errmsg);
 
-    return result;
+    return lazy(result);
 }
 
 Value Parser::handleInequality(const Value& value) {
@@ -6464,7 +6585,15 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
 
         auto constIt = constVars.find(varName);
         var.isConst = (constIt != constVars.end() && constIt->second);
-        
+
+        if (var.type == DataType::LAZY) {
+            Value v = callFunction(var, {}, currentToken().start, doExecute);
+            v.isVariable = true;
+            v.variable = varName;
+            v.varType = VariableType::VARIABLE;
+            v.isConst = var.isConst;
+            return v;
+        }
         return var;
     }
 
@@ -6483,6 +6612,14 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
                         auto constIt = constVars.find(varName);
                         var.isConst = (constIt != constVars.end() && constIt->second);
 
+                        if (var.type == DataType::LAZY) {
+                            Value v = callFunction(var, {}, currentToken().start, doExecute);
+                            v.isVariable = true;
+                            v.variable = varName;
+                            v.varType = VariableType::VARIABLE;
+                            v.isConst = var.isConst;
+                            return v;
+                        }
                         return var;
                     } else if (unknownIsString) {
                         Value result;
@@ -6501,6 +6638,14 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
             auto constIt = constVars.find(varName);
             var.isConst = (constIt != constVars.end() && constIt->second);
 
+            if (var.type == DataType::LAZY) {
+                Value v = callFunction(var, {}, currentToken().start, doExecute);
+                v.isVariable = true;
+                v.variable = varName;
+                v.varType = VariableType::VARIABLE;
+                v.isConst = var.isConst;
+                return v;
+            }
             return var;
         }
     }
@@ -7976,8 +8121,19 @@ Value Parser::parseFunctionDeclaration(bool doExecute, std::string funcName, boo
     return result;
 }
 
+bool Parser::canCall(const DataType& t) {
+    switch (t) {
+        case DataType::FUNCTION:
+        case DataType::STRUCT:
+        case DataType::CLASS:
+        case DataType::ENUM:
+        case DataType::LAZY:
+            return true;
+        default: return false;
+    }
+}
 Value Parser::callFunction(const Value& function, const std::vector<Value>& args, size_t startPos, bool doExecute) {
-    if (function.type != DataType::FUNCTION && function.type != DataType::STRUCT && function.type != DataType::CLASS && function.type != DataType::ENUM) {
+    if (!canCall(function.type)) {
         throw std::runtime_error("Cannot call non-function value at " + Utility::position(startPos, input));
     } else if (!doExecute) {
         return onExecDisabled(startPos, function.name);
@@ -8684,6 +8840,10 @@ Value Parser::parseObjectPropertyAccess(bool doExecute, bool set) {
         }
     }
 }
+Value Parser::lazy(const Value& val) {
+    if (val.type == DataType::LAZY) return callFunction(val, {}, currentToken().start, doExecute);
+    return val;
+}
 std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const std::string& propName, const Access& requestAccess) {
     if (obj.type == DataType::JUSTC_OBJECT && (obj.object_context && obj.object_context->parser)) {
         if (obj.object_context->parser->outputMode == "disabled") {
@@ -8698,7 +8858,7 @@ std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const
         auto& parserVars = obj.object_context->variables;
         auto varIt = parserVars.find(propName);
         if (varIt != parserVars.end()) {
-            Value val = varIt->second;
+            Value val = lazy(varIt->second);
             Value::Property empty(val, Access::READ_WRITE);
             return {val, empty};
         }
@@ -8713,7 +8873,7 @@ std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const
                     additionalArgs.reserve(1 + args.size());
                     additionalArgs.push_back(obj);
                     additionalArgs.insert(additionalArgs.end(), args.begin(), args.end());
-                    return this->executeFunction(typeMethods[DataType::JUSTC_OBJECT][propName], additionalArgs, currPos);
+                    return this->lazy(this->executeFunction(typeMethods[DataType::JUSTC_OBJECT][propName], additionalArgs, currPos));
                 } else throw std::runtime_error("\"" + propName + "\" is not a function.");
             }, typeMethods[DataType::JUSTC_OBJECT][propName]);
             Value::Property prop(funcVal, Access::READ_ONLY);
@@ -8737,7 +8897,7 @@ std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const
                     additionalArgs.reserve(1 + args.size());
                     additionalArgs.push_back(obj);
                     additionalArgs.insert(additionalArgs.end(), args.begin(), args.end());
-                    return this->executeFunction(typeMethods[obj.type][propName], additionalArgs, currPos);
+                    return this->lazy(this->executeFunction(typeMethods[obj.type][propName], additionalArgs, currPos));
                 } else throw std::runtime_error("\"" + propName + "\" is not a function.");
             }, typeMethods[obj.type][propName]);
             Value::Property prop(funcVal, Access::READ_ONLY);
@@ -8755,7 +8915,7 @@ Value Parser::accessIndex(const Value& arr, size_t index) {
     switch (arr.type) {
         case DataType::JSON_ARRAY: {
             if (index < arr.array_elements.size()) {
-                return arr.array_elements[index];
+                return lazy(arr.array_elements[index]);
             }
             return Value::createNull();
         }
@@ -8919,7 +9079,7 @@ bool Parser::isBuiltinFunction(const std::string& name) {
 }
 void Parser::handleBuiltinVariableAssignment(const std::string& name, const Value& value, size_t startPos) {
     if (name == "charType") {
-        updateCharType(value.toString(), startPos);
+        updateCharType(lazy(value).toString(), startPos);
     } else if (name == "JUSTC") {
         throw std::runtime_error("Attempt to redefine readonly built-in variable \"" + name + "\" at " + Utility::position(startPos, input));
     }
@@ -9133,6 +9293,14 @@ Value Parser::getGlobal(const std::string& name) {
     var.variable = name;
     var.varType = VariableType::GLOBAL;
     var.isConst = isGlobalConst(name);
+    if (var.type == DataType::LAZY) {
+        Value v = callFunction(var, {}, currentToken().start, doExecute);
+        v.isVariable = true;
+        v.variable = name;
+        v.varType = VariableType::GLOBAL;
+        v.isConst = var.isConst;
+        return v;
+    }
     return var;
 }
 bool Parser::hasGlobal(const std::string& name) {
@@ -9177,7 +9345,7 @@ void Parser::setLocal(uint64_t scope, const std::string& name, const Value& valu
         localConstVars[scope][name] = isConst;
     }
 }
-Value Parser::getLocal(uint64_t scope, const std::string& name) const {
+Value Parser::getLocal(uint64_t scope, const std::string& name) {
     auto it = localScopes.find(scope);
     if (it != localScopes.end()) {
         auto varIt = it->second.find(name);
@@ -9187,6 +9355,14 @@ Value Parser::getLocal(uint64_t scope, const std::string& name) const {
             var.variable = name;
             var.varType = VariableType::LOCAL;
             var.isConst = isLocalConst(scope, name);
+            if (var.type == DataType::LAZY) {
+                Value v = callFunction(var, {}, currentToken().start, doExecute);
+                v.isVariable = true;
+                v.variable = name;
+                v.varType = VariableType::LOCAL;
+                v.isConst = var.isConst;
+                return v;
+            }
             return var;
         }
     }
@@ -9238,6 +9414,14 @@ Value Parser::resolveVariableValueWithScopes(const std::string& varName, const b
         auto constIt = constVars.find(varName);
         var.isConst = (constIt != constVars.end() && constIt->second);
 
+        if (var.type == DataType::LAZY) {
+            Value v = callFunction(var, {}, currentToken().start, doExecute);
+            v.isVariable = true;
+            v.variable = varName;
+            v.varType = VariableType::VARIABLE;
+            v.isConst = var.isConst;
+            return v;
+        }
         return var;
     }
     
@@ -9419,18 +9603,18 @@ Value::Property Parser::v2p(const Value& value, const Access& access, const Valu
 }
 
 Value Parser::v(const Value& value, const Access& requestAccess) { // value
-    return value;
+    return lazy(value);
 }
 Value Parser::v(const Value::Property& value, const Access& requestAccess) { // value
-    return p2v(value, requestAccess);
+    return lazy(p2v(value, requestAccess));
 }
 
 std::pair<Value, Value::Property> Parser::vp(const Value& value, const Access& requestAccess) { // value & property
     Value::Property empty(value, Access::READ_WRITE);
-    return {value, empty};
+    return {lazy(value), empty};
 }
 std::pair<Value, Value::Property> Parser::vp(const Value::Property& value, const Access& requestAccess) { // value & property
-    return {p2v(value, requestAccess), value};
+    return {lazy(p2v(value, requestAccess)), value};
 }
 
 Value::Property Parser::p(const Value& value) { // property
@@ -9956,6 +10140,11 @@ Value Parser::createFunction(std::function<Value(const std::vector<Value>&)> fun
     result.function_info.paramTypes.push_back(DataType::NUMBER);
     result.function_info.defaultValues.push_back(Value::createNumberWithType(id, NumericType::UINT64));
     
+    return result;
+}
+Value Parser::createLazy(std::function<Value(const std::vector<Value>&)> func, const std::string& name) {
+    Value result = createFunction(func, name);
+    result.type = DataType::LAZY;
     return result;
 }
 
