@@ -200,6 +200,80 @@ public:
     inline static const float512_t E512 = boost::math::constants::e<float512_t>();
     inline static const float1024_t E1024 = boost::math::constants::e<float1024_t>();
 
+    inline static const float1024_t HALF = boost::math::constants::half<float1024_t>();                                                     // 1/2
+    inline static const float1024_t THIRD = boost::math::constants::third<float1024_t>();                                                   // 1/3
+    inline static const float1024_t TWO_THIRDS = boost::math::constants::two_thirds<float1024_t>();                                         // 2/3
+    inline static const float1024_t THREE_QUARTERS = boost::math::constants::three_quarters<float1024_t>();                                 // 3/4
+    inline static const float1024_t SQRT_TWO = boost::math::constants::root_two<float1024_t>();                                             // √2           // Equivalent to POSIX constant M_SQRT2
+    inline static const float1024_t SQRT_THREE = boost::math::constants::root_three<float1024_t>();                                         // √3
+    inline static const float1024_t HALF_SQRT_TWO = boost::math::constants::half_root_two<float1024_t>();                                   // √2/2
+    inline static const float1024_t LN_TWO = boost::math::constants::ln_two<float1024_t>();                                                 // ln(2)        // Equivalent to POSIX constant M_LN2
+    inline static const float1024_t LN_TEN = boost::math::constants::ln_ten<float1024_t>();                                                 // ln(10)       // Equivalent to POSIX constant M_LN10
+    inline static const float1024_t LN_LN_TWO = boost::math::constants::ln_ln_two<float1024_t>();                                           // ln(ln(2))    // Gumbel distribution median
+    inline static const float1024_t SQRT_LN_FOUR = boost::math::constants::root_ln_four<float1024_t>();                                     // √ln(4)
+    inline static const float1024_t ONE_DIV_SQRT_TWO = boost::math::constants::one_div_root_two<float1024_t>();                             // 1/√2         // Equivalent to POSIX constant M_SQRT1_2
+    inline static const float1024_t HALF_PI = boost::math::constants::half_pi<float1024_t>();                                               // π/2          // Equivalent to POSIX constant M_PI2
+    inline static const float1024_t THIRD_PI = boost::math::constants::third_pi<float1024_t>();                                             // π/3
+    inline static const float1024_t QUARTER_PI = boost::math::constants::quarter_pi<float1024_t>();                                         // π/4          // Equivalent to POSIX constant M_PI_4
+    inline static const float1024_t SIXTH_PI = boost::math::constants::sixth_pi<float1024_t>();                                             // π/6
+    inline static const float1024_t TWO_PI = boost::math::constants::two_pi<float1024_t>();                                                 // 2π
+    inline static const float1024_t TAU = boost::math::constants::tau<float1024_t>();                                                       // τ            // Equal to 2π                              // https://en.wikipedia.org/wiki/Turn_(angle)#Tau_proposals
+    inline static const float1024_t TWO_THIRDS_PI = boost::math::constants::two_thirds_pi<float1024_t>();                                   // 2/3π         // Volume of a hemi-sphere = 4/3πr³         // https://en.wikipedia.org/wiki/Sphere#Volume_of_a_sphere
+    inline static const float1024_t THREE_QUARTERS_PI = boost::math::constants::three_quarters_pi<float1024_t>();                           // 3/4π
+    inline static const float1024_t FOUR_THIRDS_PI = boost::math::constants::four_thirds_pi<float1024_t>();                                 // 4/3π         // Volume of a sphere = 4/3πr³              // https://en.wikipedia.org/wiki/Sphere#Volume_of_a_sphere
+    inline static const float1024_t ONE_DIV_TWO_PI = boost::math::constants::one_div_two_pi<float1024_t>();                                 // 1/(2π)
+    inline static const float1024_t SQRT_PI = boost::math::constants::root_pi<float1024_t>();                                               // √π
+    inline static const float1024_t SQRT_HALF_PI = boost::math::constants::root_half_pi<float1024_t>();                                     // √π/2
+    inline static const float1024_t SQRT_TWO_PI = boost::math::constants::root_two_pi<float1024_t>();                                       // √π*2
+    inline static const float1024_t ONE_DIV_PI = boost::math::constants::one_div_pi<float1024_t>();                                         // 1/π          // Equivalent to POSIX constant M_1_PI
+    inline static const float1024_t TWO_DIV_PI = boost::math::constants::two_div_pi<float1024_t>();                                         // 2/π          // Equivalent to POSIX constant M_2_PI
+    inline static const float1024_t ONE_DIV_SQRT_PI = boost::math::constants::one_div_root_pi<float1024_t>();                               // 1/√π
+    inline static const float1024_t TWO_DIV_SQRT_PI = boost::math::constants::two_div_root_pi<float1024_t>();                               // 2/√π         // Equivalent to POSIX constant M_2_SQRTPI
+    inline static const float1024_t ONE_DIV_SQRT_TWO_PI = boost::math::constants::one_div_root_two_pi<float1024_t>();                       // 1/√(2π)
+    inline static const float1024_t SQRT_ONE_DIV_PI = boost::math::constants::root_one_div_pi<float1024_t>();                               // √(1/π)
+    inline static const float1024_t PI_MINUS_THREE = boost::math::constants::pi_minus_three<float1024_t>();                                 // π-3
+    inline static const float1024_t FOUR_MINUS_PI = boost::math::constants::four_minus_pi<float1024_t>();                                   // 4-π
+    inline static const float1024_t PI_POW_E = boost::math::constants::pi_pow_e<float1024_t>();                                             // πᵉ
+ // inline static const float1024_t LOG_PI = boost::math::constants::log_pi<float1024_t>();                                                 // ln(π)
+    inline static const float1024_t PI_SQUARED = boost::math::constants::pi_sqr<float1024_t>();                                             // π²
+    inline static const float1024_t PI_SQUARED_DIV_SIX = boost::math::constants::pi_sqr_div_six<float1024_t>();                             // π²/6
+    inline static const float1024_t PI_CUBED = boost::math::constants::pi_cubed<float1024_t>();                                             // π³
+    inline static const float1024_t CBRT_PI = boost::math::constants::cbrt_pi<float1024_t>();                                               // ∛π
+    inline static const float1024_t ONE_DIV_CBRT_PI = boost::math::constants::one_div_cbrt_pi<float1024_t>();                               // 1/∛π
+    inline static const float1024_t EXP_MINUS_HALF = boost::math::constants::exp_minus_half<float1024_t>();                                 // e⁻⅟²
+    inline static const float1024_t E_POW_PI = boost::math::constants::e_pow_pi<float1024_t>();                                             // e^π
+    inline static const float1024_t SQRT_E = boost::math::constants::root_e<float1024_t>();                                                 // √e
+    inline static const float1024_t LOG10_E = boost::math::constants::log10_e<float1024_t>();                                               // log10(e)     // Equivalent to POSIX constant M_LOG10E
+    inline static const float1024_t ONE_DIV_LOG10_E = boost::math::constants::one_div_log10_e<float1024_t>();                               // 1/log10(e)
+    inline static const float1024_t LOG2_E = boost::math::constants::log2_e<float1024_t>();                                                 // log2(e)      // Equivalent to POSIX constant M_LOG2E
+    inline static const float1024_t DEGREE = boost::math::constants::degree<float1024_t>();                                                 // radians=π/180
+    inline static const float1024_t RADIAN = boost::math::constants::radian<float1024_t>();                                                 // degrees=180/π
+    inline static const float1024_t SIN_ONE = boost::math::constants::sin_one<float1024_t>();                                               // sin(1)
+    inline static const float1024_t COS_ONE = boost::math::constants::cos_one<float1024_t>();                                               // cos(1)
+    inline static const float1024_t SINH_ONE = boost::math::constants::sinh_one<float1024_t>();                                             // sinh(1)
+    inline static const float1024_t COSH_ONE = boost::math::constants::cosh_one<float1024_t>();                                             // cosh(1)
+    inline static const float1024_t PHI = boost::math::constants::phi<float1024_t>();                                                       // (1+√5)/2
+    inline static const float1024_t LN_PHI = boost::math::constants::ln_phi<float1024_t>();                                                 // ln(φ)
+    inline static const float1024_t ONE_DIV_LN_PHI = boost::math::constants::one_div_ln_phi<float1024_t>();                                 // 1/ln(φ)
+    inline static const float1024_t EULER = boost::math::constants::euler<float1024_t>();                                                   // euler                                                    // https://en.wikipedia.org/wiki/Euler%27s_constant
+    inline static const float1024_t ONE_DIV_EULER = boost::math::constants::one_div_euler<float1024_t>();                                   // 1/euler                                                  // https://en.wikipedia.org/wiki/Euler%27s_constant
+    inline static const float1024_t EULER_SQUARED = boost::math::constants::euler_sqr<float1024_t>();                                       // euler²                                                   // https://en.wikipedia.org/wiki/Euler%27s_constant
+    inline static const float1024_t ZETA_TWO = boost::math::constants::zeta_two<float1024_t>();                                             // ζ(2)                                                     // https://en.wikipedia.org/wiki/Riemann_zeta_function
+    inline static const float1024_t ZETA_THREE = boost::math::constants::zeta_three<float1024_t>();                                         // ζ(3)                                                     // https://en.wikipedia.org/wiki/Riemann_zeta_function
+    inline static const float1024_t CATALAN = boost::math::constants::catalan<float1024_t>();                                               // K                                                        // https://mathworld.wolfram.com/CatalansConstant.html
+    inline static const float1024_t GLAISHER = boost::math::constants::glaisher<float1024_t>();                                             // A                                                        // https://oeis.org/A074962/constant
+    inline static const float1024_t KHINCHIN = boost::math::constants::khinchin<float1024_t>();                                             // k                                                        // https://oeis.org/A002210/constant
+    inline static const float1024_t EXTREME_VALUE_SKEWNESS = boost::math::constants::extreme_value_skewness<float1024_t>();                 // 12√6 ζ(3)/ π³
+    inline static const float1024_t RAYLEIGH_DISTRIBUTION_SKEWNESS = boost::math::constants::rayleigh_skewness<float1024_t>();              // 2√π(π-3)/(4-π)^(3/2)
+    inline static const float1024_t RAYLEIGH_DISTRIBUTION_KURTOSIS_EXCESS = boost::math::constants::rayleigh_kurtosis_excess<float1024_t>();// -(6π²-24π+16)/(4-π)²                                     // http://en.wikipedia.org/wiki/Rayleigh_distribution
+    inline static const float1024_t RAYLEIGH_DISTRIBUTION_KURTOSIS = boost::math::constants::rayleigh_kurtosis<float1024_t>();              // 3+(6π²-24π+16)/(4-π)²
+    inline static const float1024_t FIRST_FEIGENBAUM = boost::math::constants::first_feigenbaum<float1024_t>();                             // 4.6692016                                                // https://en.wikipedia.org/wiki/Feigenbaum_constants
+    inline static const float1024_t PLASTIC = boost::math::constants::plastic<float1024_t>();                                               // Real solution of x³ = x + 1                              // https://en.wikipedia.org/wiki/Plastic_ratio
+    inline static const float1024_t GAUSS = boost::math::constants::gauss<float1024_t>();                                                   // Reciprocal of agm(1, √2)                                 // https://en.wikipedia.org/wiki/Gauss%27s_constant
+    inline static const float1024_t DOTTIE = boost::math::constants::dottie<float1024_t>();                                                 // Solution of cos(x) = x                                   // https://en.wikipedia.org/wiki/Dottie_number
+    inline static const float1024_t RECIPROCAL_FIBONACCI = boost::math::constants::reciprocal_fibonacci<float1024_t>();                     // Sum of reciprocals of Fibonacci numbers                  // https://en.wikipedia.org/wiki/Reciprocal_Fibonacci_constant
+    inline static const float1024_t LAPLACE_LIMIT = boost::math::constants::laplace_limit<float1024_t>();                                   // .6627434193                                              // https://en.wikipedia.org/wiki/Laplace_limit
+
     static double ParseNum(const std::string& str, int radix) {
         if (radix < 2 || radix > 64) {
             throw std::runtime_error("Radix must be between 2 and 64");
