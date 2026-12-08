@@ -2447,7 +2447,7 @@ ASTNode Parser::parseStatement(bool doExecute) {
             advance();
             isLazy = true;
         }
-        return parseVariableDeclaration(doExecute, true, isLocal, isLazy);
+        return parseVariableDeclaration(doExecute, true, isLocal, false, isLazy);
     } else if (match("keyword", "var") && !isJSONArray) {
         advance();
         bool isLocal = false;
@@ -2471,7 +2471,7 @@ ASTNode Parser::parseStatement(bool doExecute) {
             advance();
             isLazy = true;
         }
-        return parseVariableDeclaration(doExecute, false, isLocal, isLazy);
+        return parseVariableDeclaration(doExecute, false, isLocal, false, isLazy);
     } else if (match("keyword", "global") && !isJSONArray) {
         advance();
         bool isConst = false;
@@ -2507,7 +2507,7 @@ ASTNode Parser::parseStatement(bool doExecute) {
             advance();
             isLazy = true;
         }
-        return parseVariableDeclaration(doExecute, isConst, true, isLazy);
+        return parseVariableDeclaration(doExecute, isConst, true, false, isLazy);
     } else if (match("keyword", "set") && !isJSONArray) {
         advance();
         ASTNode set("SET", currentToken().value, currentToken().start);
@@ -2532,7 +2532,7 @@ ASTNode Parser::parseStatement(bool doExecute) {
             advance();
             isConst = true;
         }
-        return isGlobal ? parseGlobal(doExecute, isConst, true) : parseVariableDeclaration(doExecute, isConst, isLocal, true);
+        return isGlobal ? parseGlobal(doExecute, isConst, true) : parseVariableDeclaration(doExecute, isConst, isLocal, isGlobal, true);
     } else {
         return parseCommand(doExecute);
     }
@@ -8138,7 +8138,8 @@ Value Parser::callFunction(const Value& function, const std::vector<Value>& args
     } else if (!doExecute) {
         return onExecDisabled(startPos, function.name);
     } else if (function.native) {
-        if (static_cast<bool>(function.numeric_data)) return executeFunction(function.getNumericValue<uint32_t>(), args, startPos);
+        if (function.type == DataType::LAZY) return executeFunction(function.string_value, args, startPos);
+        else if (static_cast<bool>(function.numeric_data)) return executeFunction(function.getNumericValue<uint32_t>(), args, startPos);
         else return executeFunction(function.name, args, startPos);
     }
 
@@ -10143,8 +10144,10 @@ Value Parser::createFunction(std::function<Value(const std::vector<Value>&)> fun
     return result;
 }
 Value Parser::createLazy(std::function<Value(const std::vector<Value>&)> func, const std::string& name) {
-    Value result = createFunction(func, name);
+    Value result = createFunction(func);
     result.type = DataType::LAZY;
+    result.string_value = result.name;
+    result.name = name;
     return result;
 }
 
