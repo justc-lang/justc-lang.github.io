@@ -3822,7 +3822,7 @@ Value Parser::parsePrimary(bool doExecute, bool doFunctionCall) {
         return result;
     }
 
-    throw std::runtime_error("Invalid or unexpected token \"" + currentToken().value + "\" at " + Utility::position(currentToken().start, input));
+    throw std::runtime_error("Invalid or unexpected token \"" + std::string(currentToken().value == "" ? currentToken().type : currentToken().value) + "\" at " + Utility::position(currentToken().start, input));
 }
 
 Value Parser::parseFunctionCall(bool doExecute, bool doFunctionCall, bool custom, size_t customStart) {
