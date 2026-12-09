@@ -1530,6 +1530,7 @@ private:
 
     Value lazy(const Value& val);
     void skipExpression();
+    Value evaluateLazy(const Value& target, const std::vector<Value>& args, size_t startPos);
 
 public:
     static std::string getCurrentTimestamp();

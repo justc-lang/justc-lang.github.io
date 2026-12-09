@@ -59,6 +59,9 @@ SOFTWARE.
         std::unordered_map<uint64_t, Value> m_pointers;
         uint64_t m_nextPointer = 0;
 
+        std::unordered_map<uint64_t, Value> m_lazy;
+        uint64_t m_nextLazy = 0;
+
     public:
         static GlobalContext& getInstance() {
             static GlobalContext instance;
@@ -216,6 +219,38 @@ SOFTWARE.
         }
         std::unordered_map<uint64_t, Value> pointers() {
             return m_pointers;
+        }
+
+        uint64_t setLazy(const Value& value) {
+            uint64_t id = m_nextLazy++;
+            m_lazy[id] = value;
+            return id;
+        }
+        Value getLazy(const uint64_t& id, const std::string& name) const {
+            auto it = m_lazy.find(id);
+            if (it == m_lazy.end()) {
+                throw std::runtime_error("Lazy-evaluated expression " + name + " has not been evaluated yet.");
+            }
+            return it->second;
+        }
+        void freeLazy(const uint64_t& id) {
+            m_lazy.erase(id);
+        }
+        void clearLazy() {
+            m_lazy.clear();
+            m_nextLazy = 1;
+        }
+        uint64_t setLazy(const uint64_t& id, const std::string& name, const Value& value) {
+            auto it = m_lazy.find(id);
+            if (it == m_lazy.end()) {
+                throw std::runtime_error("Lazy-evaluated expression " + name + " does not exist.");
+            }
+            m_lazy[id] = value;
+            return id;
+        }
+        
+        std::unordered_map<uint64_t, Value> lazy() {
+            return m_lazy;
         }
     };
 #else
@@ -240,6 +275,9 @@ SOFTWARE.
         std::unordered_map<uint64_t, Value> m_pointers;
         uint64_t m_nextPointer = 0;
 
+        std::unordered_map<uint64_t, Value> m_lazy;
+        uint64_t m_nextLazy = 0;
+
     public:
         static GlobalContext& getInstance() {
             static GlobalContext instance;
@@ -427,6 +465,43 @@ SOFTWARE.
         }
         std::unordered_map<uint64_t, Value> pointers() {
             return m_pointers;
+        }
+
+        uint64_t setLazy(const Value& value) {
+            std::unique_lock<std::shared_mutex> lock(m_mutex);
+            uint64_t id = m_nextLazy++;
+            m_lazy[id] = value;
+            return id;
+        }
+        Value getLazy(const uint64_t& id, const std::string& name) const {
+            std::shared_lock<std::shared_mutex> lock(m_mutex);
+            auto it = m_lazy.find(id);
+            if (it == m_lazy.end()) {
+                throw std::runtime_error("Lazy-evaluated expression " + name + " has not been evaluated yet.");
+            }
+            return it->second;
+        }
+        void freeLazy(const uint64_t& id) {
+            std::unique_lock<std::shared_mutex> lock(m_mutex);
+            m_lazy.erase(id);
+        }
+        void clearLazy() {
+            std::unique_lock<std::shared_mutex> lock(m_mutex);
+            m_lazy.clear();
+            m_nextLazy = 1;
+        }
+        uint64_t setLazy(const uint64_t& id, const std::string& name, const Value& value) {
+            std::unique_lock<std::shared_mutex> lock(m_mutex);
+            auto it = m_lazy.find(id);
+            if (it == m_lazy.end()) {
+                throw std::runtime_error("Lazy-evaluated expression " + name + " does not exist.");
+            }
+            m_lazy[id] = value;
+            return id;
+        }
+        
+        std::unordered_map<uint64_t, Value> lazy() {
+            return m_lazy;
         }
     };
 #endif
@@ -558,6 +633,10 @@ inline uint64_t setPointer_(const uint64_t& id, const std::string& name, const V
     }
 }
 
+inline void clearLazy_() {
+    GlobalContext::getInstance().clearLazy();
+}
+
 inline void cleanupGlobal() {
     clearGlobals_();
     GlobalContext::getInstance().resetRootCounter();
@@ -566,6 +645,7 @@ inline void cleanupGlobal() {
     setBIM({});
     clearFunctions_();
     clearPointers_();
+    clearLazy_();
 }
 
 inline std::unordered_map<std::string, Value> listGlobals() {
@@ -582,6 +662,34 @@ inline std::unordered_map<uint64_t, std::function<Value(const std::vector<Value>
 
 inline std::unordered_map<uint64_t, Value> listPointers() {
     return GlobalContext::getInstance().pointers();
+}
+
+inline uint64_t setLazy_(const Value& value) {
+    try {
+        return GlobalContext::getInstance().setLazy(value);
+    } catch (const std::bad_alloc& e) {
+        throw std::runtime_error("Out of memory: Lazy-evaluated expression registry is full.");
+    }
+}
+
+inline Value getLazy_(const uint64_t& id, const std::string& hex = "(unknown)") {
+    return GlobalContext::getInstance().getLazy(id, hex);
+}
+
+inline void freeLazy_(const uint64_t& id) {
+    GlobalContext::getInstance().freeLazy(id);
+}
+
+inline uint64_t setLazy_(const uint64_t& id, const std::string& name, const Value& value) {
+    try {
+        return GlobalContext::getInstance().setLazy(id, name, value);
+    } catch (const std::bad_alloc& e) {
+        throw std::runtime_error("Out of memory: Lazy-evaluated expression registry is full.");
+    }
+}
+
+inline std::unordered_map<uint64_t, Value> listLazy() {
+    return GlobalContext::getInstance().lazy();
 }
 
 #endif

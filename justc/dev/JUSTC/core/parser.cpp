@@ -4012,7 +4012,7 @@ Value Parser::onExecDisabled(size_t startPos, std::string name) {
     return result;
 }
 
-Value Parser::executeFunction(const builtinFunction& funcName_, const std::vector<Value>& args, size_t startPos) {\
+Value Parser::executeFunction(const builtinFunction& funcName_, const std::vector<Value>& args, size_t startPos) {
     if (parsertype == ParserType::OPTIMIZE) return Value::createNull();
 
     std::string funcName = "unknown";
@@ -8121,6 +8121,18 @@ Value Parser::parseFunctionDeclaration(bool doExecute, std::string funcName, boo
     return result;
 }
 
+Value Parser::evaluateLazy(const Value& target, const std::vector<Value>& args, size_t startPos) {
+    uint64_t id = target.getComplexData<uint64_t>();
+    std::string hex = Utility::uint64ToHexString(id);
+    Value cached = getLazy_(id, hex);
+    if (cached.type == DataType::LAZY) {
+        Value res = executeFunction(target.string_value, args, startPos);
+        setLazy_(id, hex, res);
+        unregisterUserFunction(target.function_info.defaultValues[0].getNumericValue<uint64_t>());
+        return res;
+    } else return cached;
+}
+
 bool Parser::canCall(const DataType& t) {
     switch (t) {
         case DataType::FUNCTION:
@@ -8138,7 +8150,7 @@ Value Parser::callFunction(const Value& function, const std::vector<Value>& args
     } else if (!doExecute) {
         return onExecDisabled(startPos, function.name);
     } else if (function.native) {
-        if (function.type == DataType::LAZY) return executeFunction(function.string_value, args, startPos);
+        if (function.type == DataType::LAZY) return evaluateLazy(function, args, startPos);
         else if (static_cast<bool>(function.numeric_data)) return executeFunction(function.getNumericValue<uint32_t>(), args, startPos);
         else return executeFunction(function.name, args, startPos);
     }
@@ -10148,6 +10160,8 @@ Value Parser::createLazy(std::function<Value(const std::vector<Value>&)> func, c
     result.type = DataType::LAZY;
     result.string_value = result.name;
     result.name = name;
+    uint64_t id = setLazy_(result);
+    result.setComplexData<uint64_t>(id);
     return result;
 }
 
