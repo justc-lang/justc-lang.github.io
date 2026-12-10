@@ -1679,7 +1679,12 @@ ParseResult Parser::parse(bool doExecute) {
                 size_t originalPos = position;
                 size_t start_ = optimizedTokens.size();
 
-                if (match("string") || match("number") || match("string_i") || match("string_ri")) {
+                if (match("identifier") && (peekToken().type == "." || peekToken().type == ":" || peekToken().type == "(")) {
+                    ast.push_back(ASTNode("EXPRESSION"));
+                    parseExpression(doExecute);
+                    skipCommas();
+                    continue;
+                } else if (match("string") || match("number") || match("string_i") || match("string_ri")) {
                     isIdentifier = false;
                     Value exprValue = parseExpression(doExecute, true);
                     identifier = exprValue.toString();
@@ -1816,12 +1821,14 @@ ParseResult Parser::parse(bool doExecute) {
             } else if (position == 0 || (
                 tokens[position - 1].type == "," || tokens[position - 1].type == ";"
             )) {
+                ast.push_back(ASTNode("EXPRESSION"));
                 try {
                     parseExpression(doExecute);
                 } catch (...) {
                     throw std::runtime_error("Unexpected token \"" + currentToken().value + "\" at " + Utility::position(currentToken().start, input));
                 }
             } else if (match("(")) {
+                ast.push_back(ASTNode("EXPRESSION"));
                 parseExpression(doExecute);
             } else throw std::runtime_error("Unexpected token \"" + currentToken().value + "\" at " + Utility::position(currentToken().start, input));
 
@@ -4026,7 +4033,6 @@ Value Parser::onExecDisabled(size_t startPos, std::string name) {
 }
 
 Value Parser::executeFunction(const builtinFunction& funcName_, const std::vector<Value>& args, size_t startPos) {
-    std::cout << "executeFunction" << std::endl;
     if (parsertype == ParserType::OPTIMIZE) return Value::createNull();
 
     std::string funcName = "unknown";
@@ -4069,9 +4075,6 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
 
     std::string err_ = std::string("\"") + funcName + "\" is not a function. Call attempt at " + Utility::position(startPos, input);
     if (!isFunc) throw std::runtime_error(err_);
-
-    std::cout << "function name: " << funcName << std::endl;
-    std::cout << "function hash: " << Utility::uint32ToHexString(hashed) << std::endl;
 
     switch (hashed) {
         case "TIME"_h: {
@@ -5798,26 +5801,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             }
 
             case "task.sleep"_h: {
-                std::cout << "[task.sleep] entered" << std::endl;
-                std::cout << "[task.sleep] args: " << args.size() << std::endl;
-
-                if (args.empty()) {
-                    throw std::runtime_error("task.sleep: missing argument");
-                }
-
-                std::cout << "[task.sleep] type: "
-                        << dataTypeToString(args[0].type) << std::endl;
-
-                double ms = args[0].toNumber();
-
-                std::cout << "[task.sleep] duration: "
-                        << ms << std::endl;
-
-                std::this_thread::sleep_for(
-                    std::chrono::milliseconds(static_cast<long long>(ms))
-                );
-
-                std::cout << "[task.sleep] completed" << std::endl;
+                std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(args[0].toNumber())));
                 return Value::createNull();
             }
 
@@ -8180,7 +8164,6 @@ bool Parser::canCall(const DataType& t) {
     }
 }
 Value Parser::callFunction(const Value& function, const std::vector<Value>& args, size_t startPos, bool doExecute) {
-    std::cout << "callFunction" << std::endl;
     if (!canCall(function.type)) {
         throw std::runtime_error("Cannot call non-function value at " + Utility::position(startPos, input));
     } else if (!doExecute) {
