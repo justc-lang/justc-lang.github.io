@@ -926,13 +926,15 @@ Value Parser::builtinObjectFunction(const std::string& name) {
 Parser::Parser(
     const std::vector<ParserToken>& tokens, bool doExecute, bool runAsync, const std::string& input, const bool allowJavaScript,
     const bool canAllowJS, const std::string scriptName, const std::string scriptType, const bool allowLuau, const bool canAllowLuau,
-    const bool isFunction, const std::unordered_map<std::string, Value>* initialContext, const CharType chartype, const ParserType parsertype
+    const bool isFunction, const std::unordered_map<std::string, Value>* initialContext, const CharType chartype, const ParserType parsertype,
+    const bool isCompileTime
 ) :
     tokens(tokens), input(input), position(0), outputMode("everything"), allowJavaScript(allowJavaScript), globalScope(false),
     strictMode(false), hasLogFile(false), allowLuau(allowLuau), canAllowLuau(canAllowLuau), doExecute(doExecute), runAsync(runAsync),
     canAllowJS(allowJavaScript ? true : canAllowJS), scriptName(scriptName), scriptType(scriptType), asJSON(false), isJSONArray(false),
     endOfScript("."), returnValue(DataType::UNKNOWN), isFunction(isFunction), chartype(chartype), currentScope(0), rootIndex(0),
-    parsertype(parsertype), nextStructConstructor(0), nextIndex(0), throwError(false), hasWindow(false), optimizationError(false)
+    parsertype(parsertype), nextStructConstructor(0), nextIndex(0), throwError(false), hasWindow(false), optimizationError(false),
+    isCompileTime(isCompileTime)
 {
     if (parsertype == ParserType::OPTIMIZE) {
         doExecute = false;
@@ -2540,10 +2542,13 @@ ASTNode Parser::parseStatement(bool doExecute) {
 ASTNode Parser::parseGlobal(bool doExecute, bool constant, bool lazy) {
     ASTNode global("GLOBAL", currentToken().value, currentToken().start);
     if (match("keyword", "function") || match("keyword", "isolated")) {
+        if (isCompileTime && lazy) {
+            std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(currentToken().start, input) + "  will be evaluated immediately") << std::endl;
+        }
         Value funcValue = parseFunctionDeclaration(doExecute);
         global.identifier = funcValue.name;
         global.constant = constant;
-        if (lazy) {
+        if (lazy && !isCompileTime) {
             global.value = createLazy([funcValue](const std::vector<Value>& args) -> Value {
                 return funcValue;
             }, funcValue.name);
@@ -2551,10 +2556,13 @@ ASTNode Parser::parseGlobal(bool doExecute, bool constant, bool lazy) {
             global.value = funcValue;
         }
     } else if (match("keyword", "struct") || match("keyword", "class") || match("keyword", "enum")) {
+        if (isCompileTime && lazy) {
+            std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(currentToken().start, input) + "  will be evaluated immediately") << std::endl;
+        }
         Value structVal = parseStructDeclaration(doExecute);
         global.identifier = structVal.name;
         global.constant = constant;
-        if (lazy) {
+        if (lazy && !isCompileTime) {
             global.value = createLazy([structVal](const std::vector<Value>& args) -> Value {
                 return structVal;
             }, structVal.name);
@@ -2682,7 +2690,12 @@ void Parser::skipExpression() {
     }
     if (!done) throw std::runtime_error("Unable to skip lazy-evaluated expression at " + Utility::position(sp, input));
 }
-ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool local, bool global, bool lazy) {
+ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool local, bool global, bool lazy_) {
+    bool lazy = lazy_ && !isCompileTime;
+    if (isCompileTime && lazy_) {
+        std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(currentToken().start, input) + " will be evaluated immediately") << std::endl;
+    }
+
     std::string cpptype = DEFAULT_CPP_TYPE;
     if (isCPPType() || isStruct(currentToken().value).first || isClass(currentToken().value).first) {
         cpptype = currentToken().value;
@@ -8128,7 +8141,6 @@ Value Parser::evaluateLazy(const Value& target, const std::vector<Value>& args, 
     if (cached.type == DataType::LAZY) {
         Value res = executeFunction(target.string_value, args, startPos);
         setLazy_(id, hex, res);
-        unregisterUserFunction(target.function_info.defaultValues[0].getNumericValue<uint64_t>());
         return res;
     } else return cached;
 }
@@ -10389,12 +10401,12 @@ std::string Parser::makeError(const std::string& error) {
     return error + "\n\nJUSTC v" + JUSTC_VERSION;
 }
 
-ParseResult Parser::parseTokens(const std::vector<ParserToken>& tokens, bool doExecute, bool runAsync, const std::string& input, const bool allowJavaScript, const bool canAllowJS, const std::string scriptName, const std::string scriptType, const bool allowLuau, const bool canAllowLuau) {
+ParseResult Parser::parseTokens(const std::vector<ParserToken>& tokens, bool doExecute, bool runAsync, const std::string& input, const bool allowJavaScript, const bool canAllowJS, const std::string scriptName, const std::string scriptType, const bool allowLuau, const bool canAllowLuau, const bool isCompileTime) {
     #ifndef __EMSCRIPTEN__
     try {
     #endif
 
-        Parser parser(tokens, doExecute, runAsync, input, allowJavaScript, canAllowJS, scriptName, scriptType, allowLuau, canAllowLuau, false, nullptr, CharType::GRAPHEME, ParserType::SCRIPT);
+        Parser parser(tokens, doExecute, runAsync, input, allowJavaScript, canAllowJS, scriptName, scriptType, allowLuau, canAllowLuau, false, nullptr, CharType::GRAPHEME, ParserType::SCRIPT, isCompileTime);
         return parser.parse(doExecute);
 
     #ifndef __EMSCRIPTEN__
@@ -10405,7 +10417,7 @@ ParseResult Parser::parseTokens(const std::vector<ParserToken>& tokens, bool doE
 }
 std::vector<ParserToken> Parser::optimize(const std::vector<ParserToken>& tokens, bool logs, bool doExecute, bool runAsync, const std::string& input, const bool allowJavaScript, const bool canAllowJS, const std::string scriptName, const std::string scriptType, const bool allowLuau, const bool canAllowLuau, const std::unordered_map<std::string, Value>* initialContext) {
     try {
-        Parser parser(tokens, doExecute, runAsync, input, allowJavaScript, canAllowJS, scriptName, scriptType, allowLuau, canAllowLuau, false, initialContext, CharType::GRAPHEME, ParserType::OPTIMIZE);
+        Parser parser(tokens, doExecute, runAsync, input, allowJavaScript, canAllowJS, scriptName, scriptType, allowLuau, canAllowLuau, false, initialContext, CharType::GRAPHEME, ParserType::OPTIMIZE, false);
         parser.optimizationLogs = logs;
         try {
             parser.parse(doExecute);

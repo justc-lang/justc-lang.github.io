@@ -154,6 +154,7 @@ SOFTWARE.
     JUSTC.Experiments = false;
     JUSTC.Initialized = false;
     JUSTC.HasLuau = false;
+    JUSTC.JUSTB_JS_API = false;
 
     if (!isBrowser && !JUSTC.JUSTC && !JUSTC.WASM && JUSTC.NodeWASM) {JUSTC.JUSTC = JUSTC.NodeWASM}
     else if (isBrowser && globalThis_.__justc__) throw new JUSTC.Error(JUSTC.Errors.environment);
@@ -1545,12 +1546,12 @@ SOFTWARE.
             JUSTC.WASM.ccall('cleanup', null, [], []);
         }
     };
-    JUSTC.Output.compile = isBrowser || !JUSTC.Experiments ? function(code) {
+    JUSTC.Output.compile = JUSTC.JUSTB_JS_API ? (isBrowser || !JUSTC.Experiments ? function(code) {
         return (new TXTENCDR()).encode(STRING(JUSTC.Output.execute(code, 'justb')));
     } : async function (code) {
         return (new TXTENCDR()).encode(STRING(await JUSTC.AsyncOutput(true, [code, 'justb'])));
-    };
-    JUSTC.Output.compileAsync = isBrowser && JUSTC.Experiments ? async function (code) {
+    }) : undefined;
+    JUSTC.Output.compileAsync = JUSTC.JUSTB_JS_API && isBrowser && JUSTC.Experiments ? async function (code) {
         return (new TXTENCDR()).encode(STRING(await JUSTC.AsyncOutput(true, [code, 'justb'])));
     } : undefined;
     JUSTC.Public = {
@@ -1649,7 +1650,7 @@ SOFTWARE.
         });
     };
     JUSTB.Output = function(where) {
-        OBJECT.defineProperty(where, 'JUSTB', {
+        if (JUSTC.JUSTB_JS_API) OBJECT.defineProperty(where, 'JUSTB', {
             get: function() {
                 return OBJECT.freeze({
                     load: function loadJUSTB(binary, outputMode = JUSTC.DefaultOutputMode) {

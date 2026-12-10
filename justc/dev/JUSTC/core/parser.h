@@ -1092,6 +1092,7 @@ class Parser {
 private:
     bool doExecute;
     bool runAsync;
+    bool isCompileTime;
     std::vector<ParserToken> tokens;
     std::vector<ASTNode> ast;
     size_t position;
@@ -1322,7 +1323,7 @@ private:
     Value makeValue(Value value, bool b);
     ASTNode parseGlobal(bool doExecute, bool constant = false, bool lazy = false);
     Value typedNumberPPMM(const Value& var);
-    ASTNode parseVariableDeclaration(bool doExecute, bool constant = false, bool local = false, bool global = false, bool lazy = false);
+    ASTNode parseVariableDeclaration(bool doExecute, bool constant = false, bool local = false, bool global = false, bool lazy_ = false);
     ASTNode parseCommand(bool doExecute);
     ASTNode parseScopeCommand();
     ASTNode parseOutputCommand();
@@ -1535,9 +1536,9 @@ private:
 public:
     static std::string getCurrentTimestamp();
     static Value stringToValue(const std::string& str);
-    Parser(const std::vector<ParserToken>& tokens, bool doExecute = true, bool runAsync = false, const std::string& input = "", const bool allowJavaScript = true, const bool canAllowJS = true, const std::string scriptName = "", const std::string scriptType = "script", const bool allowLuau = true, const bool canAllowLuau = true, const bool isFunction = false, const std::unordered_map<std::string, Value>* initialContext = nullptr, const CharType chartype = CharType::GRAPHEME, const ParserType parsertype = ParserType::SCRIPT);
+    Parser(const std::vector<ParserToken>& tokens, bool doExecute = true, bool runAsync = false, const std::string& input = "", const bool allowJavaScript = true, const bool canAllowJS = true, const std::string scriptName = "", const std::string scriptType = "script", const bool allowLuau = true, const bool canAllowLuau = true, const bool isFunction = false, const std::unordered_map<std::string, Value>* initialContext = nullptr, const CharType chartype = CharType::GRAPHEME, const ParserType parsertype = ParserType::SCRIPT, const bool isCompileTime = false);
     ParseResult parse(bool doExecute = true);
-    static ParseResult parseTokens(const std::vector<ParserToken>& tokens, bool doExecute = true, bool runAsync = false, const std::string& input = "", const bool allowJavaScript = true, const bool canAllowJS = true, const std::string scriptName = "", const std::string scriptType = "script", const bool allowLuau = true, const bool canAllowLuau = true);
+    static ParseResult parseTokens(const std::vector<ParserToken>& tokens, bool doExecute = true, bool runAsync = false, const std::string& input = "", const bool allowJavaScript = true, const bool canAllowJS = true, const std::string scriptName = "", const std::string scriptType = "script", const bool allowLuau = true, const bool canAllowLuau = true, const bool isCompileTime = false);
     static std::vector<ParserToken> optimize(const std::vector<ParserToken>& tokens, bool logs = true, bool doExecute = true, bool runAsync = false, const std::string& input = "", const bool allowJavaScript = false, const bool canAllowJS = false, const std::string scriptName = "", const std::string scriptType = "script", const bool allowLuau = false, const bool canAllowLuau = false, const std::unordered_map<std::string, Value>* initialContext = nullptr);
 
     Value parseExpression(bool doExecute, bool identifierMode = false, bool doFunctionCall = true, bool ignoreColon = false);

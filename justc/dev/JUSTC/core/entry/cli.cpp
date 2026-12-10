@@ -568,7 +568,7 @@ void handleExecute(const CommandLineFlags& flags) {
 
     std::string code = readFile(flags.input);
     auto lexerResult = lexer(code);
-    ParseResult result = Parser::parseTokens(lexerResult.second, true, flags.async, code, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau);
+    ParseResult result = Parser::parseTokens(lexerResult.second, true, flags.async, code, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau, false);
 
     if (!result.error.empty()) {
         throwError(result.error);
@@ -587,7 +587,7 @@ void handleSerialize(const CommandLineFlags& flags) {
     std::string format = getOutputFormat(flags.format);
     std::string code = readFile(flags.input);
     auto lexerResult = lexer(code);
-    ParseResult result = Parser::parseTokens(lexerResult.second, false, flags.async, code, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau);
+    ParseResult result = Parser::parseTokens(lexerResult.second, false, flags.async, code, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau, false);
 
     if (!result.error.empty()) {
         throwError(result.error);
@@ -609,7 +609,7 @@ void handleCompileJustb(const CommandLineFlags& flags) {
 
     std::string code = readFile(flags.input);
     auto lexerResult = lexer(code);
-    ParseResult result = Parser::parseTokens(lexerResult.second, true, flags.async, code, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau);
+    ParseResult result = Parser::parseTokens(lexerResult.second, true, flags.async, code, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau, true);
 
     if (!result.error.empty()) {
         throwError(result.error);
@@ -655,7 +655,7 @@ void handleCheck(const CommandLineFlags& flags) {
     if (ext == "justc") {
         std::string code = readFile(flags.input);
         auto lexerResult = lexer(code);
-        ParseResult result = Parser::parseTokens(lexerResult.second, false, flags.async, code, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau);
+        ParseResult result = Parser::parseTokens(lexerResult.second, false, flags.async, code, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau, false);
 
         if (!result.error.empty()) {
             throwError(result.error);
@@ -697,7 +697,7 @@ void handleJsonToJusto(const CommandLineFlags& flags) {
     std::string json = readFile(flags.input);
     std::string justc = JsonParser::stringify(json);
     auto lexerResult = lexer(justc);
-    ParseResult result = Parser::parseTokens(lexerResult.second, false, flags.async, justc, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau);
+    ParseResult result = Parser::parseTokens(lexerResult.second, false, flags.async, justc, flags.allowJS, flags.allowJS, flags.input, "script", flags.allowLuau, flags.allowLuau, false);
     std::string justo = serializeResult(result, "justo");
 
     if (!flags.output.empty()) {
@@ -715,7 +715,7 @@ void handleJsonToJusto(const CommandLineFlags& flags) {
 local Window window;
 )";
         auto lexerResult = lexer(code);
-        ParseResult result = Parser::parseTokens(lexerResult.second, true, false, code, true, true, "<app>", "script", true, true);
+        ParseResult result = Parser::parseTokens(lexerResult.second, true, false, code, true, true, "<app>", "script", true, true, false);
 
         if (!result.error.empty()) {
             throwError(result.error);
@@ -767,7 +767,7 @@ int main(int argc, char* argv[]) {
         } else if (flags.command == "evaluate") {
             std::string code = flags.input;
             auto lexerResult = lexer(code);
-            ParseResult result = Parser::parseTokens(lexerResult.second, true, flags.async, code, flags.allowJS, flags.allowJS, "<eval>", "script", flags.allowLuau, flags.allowLuau);
+            ParseResult result = Parser::parseTokens(lexerResult.second, true, flags.async, code, flags.allowJS, flags.allowJS, "<eval>", "script", flags.allowLuau, flags.allowLuau, false);
 
             if (!result.error.empty()) {
                 throwError(result.error);
