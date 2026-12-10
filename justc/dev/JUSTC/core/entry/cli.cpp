@@ -53,7 +53,31 @@ SOFTWARE.
         
         return count > 1;
     }
+#else
+    #include <unistd.h>
+    #include <limits.h>
 #endif
+
+const char MAGIC[8] = {'J', 'U', 'S', 'T', 'C', 'A', 'P', 'P'};
+
+#pragma pack(push, 1)
+struct Footer {
+    uint64_t payloadSize;
+    char magic[8];
+};
+#pragma pack(pop)
+
+std::string getSelfPath() {
+    #ifdef _WIN32
+        char path[MAX_PATH];
+        GetModuleFileNameA(NULL, path, MAX_PATH);
+        return std::string(path);
+    #else
+        char path[PATH_MAX];
+        ssize_t count = readlink("/proc/self/exe", path, PATH_MAX);
+        return std::string(path, (count > 0) ? count : 0);
+    #endif
+}
 
 inline bool doErrorWindow = false;
 
@@ -90,6 +114,61 @@ void logWarning(const std::string& warning) {
 void throwError(const std::string& error) {
     logError(error);
     std::exit(1);
+}
+
+bool buildStandalone(const std::string& outExePath, const std::string& code) {
+    std::string selfPath = getSelfPath();
+    std::ifstream src(selfPath, std::ios::binary);
+    if (!src.is_open()) {
+        throwError("Unable to read the file: " + selfPath);
+    }
+    std::ofstream dst(outExePath, std::ios::binary);
+    if (!dst.is_open()) {
+        throwError("Unable to write the file: " + outExePath);
+    }
+
+    if (!src || !dst) return false;
+
+    dst << src.rdbuf();
+
+    dst.write(code.data(), code.size());
+
+    Footer footer;
+    footer.payloadSize = code.size();
+    std::memcpy(footer.magic, MAGIC, sizeof(MAGIC));
+    dst.write(reinterpret_cast<const char*>(&footer), sizeof(Footer));
+
+    if (!dst.good()) {
+        throwError("Error occurred while writing to file: " + outExePath);
+    }
+
+    return true;
+}
+
+bool loadApp(std::string& outCode) {
+    std::string selfPath = getSelfPath();
+    std::ifstream file(selfPath, std::ios::binary | std::ios::ate);
+    if (!file.is_open()) {
+        throwError("Unable to read the file: " + selfPath);
+    }
+    if (!file) return false;
+
+    std::streamsize fileSize = file.tellg();
+    if (fileSize < static_cast<std::streamsize>(sizeof(Footer))) return false;
+
+    file.seekg(-static_cast<std::streamoff>(sizeof(Footer)), std::ios::end);
+    Footer footer;
+    file.read(reinterpret_cast<char*>(&footer), sizeof(Footer));
+
+    if (std::memcmp(footer.magic, MAGIC, sizeof(MAGIC)) != 0) {
+        return false;
+    }
+
+    outCode.resize(footer.payloadSize);
+    file.seekg(-static_cast<std::streamoff>(sizeof(Footer) + footer.payloadSize), std::ios::end);
+    file.read(&outCode[0], footer.payloadSize);
+
+    return true;
 }
 
 void setupGlobalExceptionHandler() {
@@ -263,7 +342,7 @@ Options:
   -v, --version                         Print JUSTC version
 
 Available formats to compile JUSTC to:
-  justb
+  justb, exe
 
 Available formats to serialize JUSTC to:
   json, justo, xml, yaml
@@ -621,9 +700,11 @@ void handleCompileJustb(const CommandLineFlags& flags) {
     }
 
     if (!flags.output.empty()) {
-        writeFile(flags.output, ss.str());
+        if (flags.format == "exe") {
+            buildStandalone(flags.output, ss.str());
+        } else writeFile(flags.output, ss.str());
     } else {
-        logWarning("No output file specified for JUSTB compilation");
+        logWarning("No output file specified for " + std::string(flags.format == "exe" ? "executable" : "JUSTB") + " compilation");
     }
 }
 
@@ -727,89 +808,108 @@ int main(int argc, char* argv[]) {
     setupGlobalExceptionHandler();
     OutputRedirector* outputRedirector = nullptr;
 
+    std::string appstr;
+
     try {
-        #ifdef _MSC_VER
-            if (!cmd()) {
-                HWND hWnd = GetConsoleWindow();
-                if (hWnd != nullptr) {
-                    ShowWindow(hWnd, SW_HIDE); 
+        if (loadApp(appstr)) {
+            #ifdef _MSC_VER
+                if (!cmd()) {
+                    HWND hWnd = GetConsoleWindow();
+                    if (hWnd != nullptr) {
+                        ShowWindow(hWnd, SW_HIDE); 
+                    }
+                    FreeConsole();
                 }
-                FreeConsole();
+            #endif
 
-                app();
-                return 0;
-            }
-        #endif
-
-        CommandLineFlags flags = parseArguments(argc, argv);
-
-        if (flags.silent) {
-            outputRedirector = new OutputRedirector(true, false);
-        }
-
-        if (flags.input.empty() && !flags.hasInp) {
-            printUsage();
-            return 1;
-        }
-
-        if (flags.command == "interpret") {
-            handleExecute(flags);
-        } else if (flags.command == "execute") {
-            handleExecuteJustb(flags);
-        } else if (flags.command == "serialize") {
-            handleSerialize(flags);
-        } else if (flags.command == "compile") {
-            if (flags.format == "justb") {
-                handleCompileJustb(flags);
-            } else {
-                throwError("Unknown compile format: " + flags.format);
-            }
-        } else if (flags.command == "evaluate") {
-            std::string code = flags.input;
-            auto lexerResult = lexer(code);
-            ParseResult result = Parser::parseTokens(lexerResult.second, true, flags.async, code, flags.allowJS, flags.allowJS, "<eval>", "script", flags.allowLuau, flags.allowLuau, false);
-
-            if (!result.error.empty()) {
-                throwError(result.error);
-            }
-
-            if (flags.print) {
-                std::cout << JsonSerializer::serialize(result) << std::endl;
-            }
-        } else if (flags.command == "check" || flags.check) {
-            handleCheck(flags);
-        } else if (flags.command == "json->justc") {
-            handleJsonToJustc(flags);
-        } else if (flags.command == "json->justo") {
-            handleJsonToJusto(flags);
-        } else if (
-            flags.command == "justc->json" ||
-            flags.command == "justc->justo" ||
-            flags.command == "justc->xml" ||
-            flags.command == "justc->yaml"
-        ) {
-            size_t pos = flags.command.find("->");
-            if (pos != std::string::npos) {
-                std::string format = flags.command.substr(pos + 2);
-                flags.format = format;
-                handleSerialize(flags);
-            } else {
-                throwError("Invalid command format");
-            }
+            std::stringstream appss(appstr);
+            ParseResult result = JustbLoader::load(appss);
+            
+            if (!result.error.empty()) throwError(result.error);
+            else return 0;
         } else {
-            if (!flags.input.empty()) {
-                handleExecute(flags);
-            } else if (!flags.hasInp) {
+            #ifdef _MSC_VER
+                if (!cmd()) {
+                    HWND hWnd = GetConsoleWindow();
+                    if (hWnd != nullptr) {
+                        ShowWindow(hWnd, SW_HIDE); 
+                    }
+                    FreeConsole();
+
+                    app();
+                    return 0;
+                }
+            #endif
+
+            CommandLineFlags flags = parseArguments(argc, argv);
+
+            if (flags.silent) {
+                outputRedirector = new OutputRedirector(true, false);
+            }
+
+            if (flags.input.empty() && !flags.hasInp) {
                 printUsage();
                 return 1;
             }
-        }
 
-        if (outputRedirector) {
-            outputRedirector->restore();
-            delete outputRedirector;
-        }
+            if (flags.command == "interpret") {
+                handleExecute(flags);
+            } else if (flags.command == "execute") {
+                handleExecuteJustb(flags);
+            } else if (flags.command == "serialize") {
+                handleSerialize(flags);
+            } else if (flags.command == "compile") {
+                if (flags.format == "justb" || flags.format == "exe") {
+                    handleCompileJustb(flags);
+                } else {
+                    throwError("Unknown compile format: " + flags.format);
+                }
+            } else if (flags.command == "evaluate") {
+                std::string code = flags.input;
+                auto lexerResult = lexer(code);
+                ParseResult result = Parser::parseTokens(lexerResult.second, true, flags.async, code, flags.allowJS, flags.allowJS, "<eval>", "script", flags.allowLuau, flags.allowLuau, false);
 
+                if (!result.error.empty()) {
+                    throwError(result.error);
+                }
+
+                if (flags.print) {
+                    std::cout << JsonSerializer::serialize(result) << std::endl;
+                }
+            } else if (flags.command == "check" || flags.check) {
+                handleCheck(flags);
+            } else if (flags.command == "json->justc") {
+                handleJsonToJustc(flags);
+            } else if (flags.command == "json->justo") {
+                handleJsonToJusto(flags);
+            } else if (
+                flags.command == "justc->json" ||
+                flags.command == "justc->justo" ||
+                flags.command == "justc->xml" ||
+                flags.command == "justc->yaml"
+            ) {
+                size_t pos = flags.command.find("->");
+                if (pos != std::string::npos) {
+                    std::string format = flags.command.substr(pos + 2);
+                    flags.format = format;
+                    handleSerialize(flags);
+                } else {
+                    throwError("Invalid command format");
+                }
+            } else {
+                if (!flags.input.empty()) {
+                    handleExecute(flags);
+                } else if (!flags.hasInp) {
+                    printUsage();
+                    return 1;
+                }
+            }
+            
+            if (outputRedirector) {
+                outputRedirector->restore();
+                delete outputRedirector;
+            }
+        }
     } catch (const std::exception& e) {
         logError(e.what());
         return 1;
