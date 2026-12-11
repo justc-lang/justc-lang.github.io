@@ -1478,6 +1478,7 @@ private:
     bool isBuiltinFunction(const std::string& name);
     void handleBuiltinVariableAssignment(const std::string& name, const Value& value, size_t startPos);
     void removeBuiltinVariablesFromOutput();
+    Value createObject(const std::string& name, std::unordered_map<std::string, Value> props);
     void builtinObject(const std::string& name, std::unordered_map<std::string, Value> props);
     Value builtinObjectFunction(const std::string& name);
 

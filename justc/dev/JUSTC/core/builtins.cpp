@@ -90,7 +90,7 @@ const std::vector<std::string> builtinfunctions = {
     "Binary::toText", "Binary::fromText",
     "Binary::toDataURL", "Binary::fromDataURL",
 
-    "task.wait", "task.sleep", "task.race",
+    "task.wait", "task.sleep", "task.race", "task.block",
 
     "memory.global", "memory.classes", 
     "memory.functions", "memory.pointers",

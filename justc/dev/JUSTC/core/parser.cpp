@@ -897,7 +897,7 @@ long getCurrentTime() {
 
 }
 
-void Parser::builtinObject(const std::string& name, std::unordered_map<std::string, Value> props) {
+Value Parser::createObject(const std::string& name, std::unordered_map<std::string, Value> props) {
     auto objCtx = std::make_shared<ObjectContext>();
     std::vector<std::string> outputVars;
     for (const auto& [key, value] : props) {
@@ -910,7 +910,10 @@ void Parser::builtinObject(const std::string& name, std::unordered_map<std::stri
     objVal.name = name;
     objVal.properties = pmap(props);
     objVal.type = DataType::JSON_OBJECT;
-    variables[name] = objVal;
+    return objVal;
+}
+void Parser::builtinObject(const std::string& name, std::unordered_map<std::string, Value> props) {
+    variables[name] = createObject(name, props);
     constVars[name] = true;
 }
 Value Parser::builtinObjectFunction(const std::string& name) {
@@ -1406,6 +1409,17 @@ Parser::Parser(
     mathProperties["e256"]     = Value::createNumberWithType(Math::E256, NumericType::FLOAT256);
     mathProperties["e512"]     = Value::createNumberWithType(Math::E512, NumericType::FLOAT512);
     mathProperties["e1024"]    = Value::createNumberWithType(Math::E1024, NumericType::FLOAT1024);
+
+    mathProperties["constants"] = createLazy([this](const std::vector<Value>& args) -> Value {
+        std::unordered_map<std::string, Value> mathConstants;
+        mathConstants["pi"] = numberToValue(Math::PI);
+        mathConstants["e"] = numberToValue(Math::E);
+
+        mathConstants["f32"] = this->createObject("math.constants.f32", {});
+
+        return this->createObject("math.constants", mathConstants);
+    }, "math.constants");
+
     builtinObject("math", mathProperties);
 
     std::unordered_map<std::string, Value> httpProperties;
@@ -1485,6 +1499,7 @@ Parser::Parser(
     taskProperties["sleep"] = builtinObjectFunction("task.sleep");
     taskProperties["wait"] = builtinObjectFunction("task.wait");
     taskProperties["race"] = builtinObjectFunction("task.race");
+    taskProperties["block"] = builtinObjectFunction("task.block");
     builtinObject("task", taskProperties);
 
     std::unordered_map<std::string, Value> systemProperties;
@@ -5801,7 +5816,11 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             }
 
             case "task.sleep"_h: {
-                std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(args[0].toNumber())));
+                #ifdef __EMSCRIPTEN__
+                    emscripten_sleep(static_cast<uint32_t>(args[0].toNumber()));
+                #else
+                    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(args[0].toNumber())));
+                #endif
                 return Value::createNull();
             }
 
@@ -5908,6 +5927,17 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             }
 
             case "String::hash"_h: return Value::createNumberWithType(hash_fnv1a(args[0].toString()), NumericType::UINT32);
+
+            case "task.block"_h: {
+                #ifdef __EMSCRIPTEN__
+                    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(args[0].toNumber())));
+                #else
+                    const auto start = std::chrono::steady_clock::now();
+                    const auto duration = std::chrono::milliseconds(static_cast<long long>(args[0].toNumber()));
+                    while (std::chrono::steady_clock::now() - start < duration) {}
+                #endif
+                return Value::createNull();
+            }
 
             default: break;
         }
