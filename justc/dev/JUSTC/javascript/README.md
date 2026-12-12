@@ -1,12 +1,19 @@
 > [!WARNING]
-> ### JUSTC language is currently in development and is experimental!
-> Documentation is coming after release of new Just an Ultimate Site Tool update. Currently, you can use [experimental JUSTC demo website](https://just.js.org/justc/development/test.html).
+> #### The JUSTC language is still under development.
+> <sup>_(&emsp;`v1.0 i̶s̶ ̶c̶o̶m̶i̶n̶g̶ ̶s̶o̶o̶n̶ ̶- no ETA yet`&emsp;)_</sup>
 
 <div align="center">
-    <img src="./.github/image.png" alt="JUSTC Banner" height="500"><br>
-</div> <br><br>
+    <img src="./.github/image.png" alt="JUSTC Banner" height="500"><br><br>
+    <img src="https://badgen.net/github/stars/justc-lang/justc?color=896BAC&label=Stars&icon=github" alt="Stars">&emsp;
+    <img src="https://badgen.net/github/assets-dl/justc-lang/justc/total?color=896BAC&label=Downloads&icon=github" alt="GitHub Downloads">&emsp;
+    <img src="https://badgen.net/npm/dt/justc?color=896BAC&label=Downloads&icon=npm" alt="npm Downloads">&emsp;
+    <img src="https://badgen.net/bundlejs/minzip/justc?color=896BAC&label=Minzipped%20size&icon=npm" alt="Bundle size"><br>
+    <a href="https://github.com/justc-lang/JUSTC/actions/workflows/compile.yml"><img src="https://badgen.net/github/checks/justc-lang/JUSTC/main/compile-linux?color=7C53D0&label=Linux%20Ubuntu" alt="compile-linux"></a>&emsp;
+    <a href="https://github.com/justc-lang/JUSTC/actions/workflows/compile.yml"><img src="https://badgen.net/github/checks/justc-lang/JUSTC/main/compile-windows?color=7C53D0&label=Windows" alt="compile-windows"></a>&emsp;
+    <a href="https://github.com/justc-lang/JUSTC/actions/workflows/compile.yml"><img src="https://badgen.net/github/checks/justc-lang/JUSTC/main/compile-wasm?color=7C53D0&label=WebAssembly" alt="compile-wasm"></a>
+</div> <br>
 
-# <img align="top" src="https://just.js.org/justc/logo-50.svg" alt="JUSTC Logo" width="40" height="40"> JUSTC ![Latest version](https://img.shields.io/npm/v/justc?label=&color=6e3bf3) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://just.js.org/justc/license.txt) [![Compile](https://github.com/js-just/JUSTC/actions/workflows/compile.yml/badge.svg)](https://github.com/js-just/JUSTC/actions/workflows/compile.yml)
+# <img align="top" src="https://just.js.org/justc/logo-50.svg" alt="JUSTC Logo" width="40" height="40"> The JUSTC Programming Language <a href="https://github.com/justc-lang/JUSTC/releases/latest"><img src="https://img.shields.io/npm/v/justc?label=&color=6e3bf3" alt="Latest version"></a> <a href="https://just.js.org/justc/license.txt"><img src="https://badgen.net/github/license/justc-lang/justc?color=6e3bf3&label=License" alt="MIT License"></a> <a href="https://www.npmjs.com/package/justc"><img src="https://badgen.net/static/npm/justc?color=6e3bf3&label=npm" alt="npm"></a>
 **JUSTC** is a powerful scripting language designed for automation, with JavaScript™ and Luau included, designed to be backwards compatible with JSON. <br>
 
 **JUSTB** is a bytecode format and a part of JUSTC, designed for faster loading and smaller file sizes. <br>
