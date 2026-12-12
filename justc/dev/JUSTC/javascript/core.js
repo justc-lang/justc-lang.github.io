@@ -1365,7 +1365,7 @@ SOFTWARE.
             outputMode = args[0];
             start += 1;
         };
-        return await PROMISE.all(await PROMISE.all(JUSTC.Taskify(bool, outputMode, args.slice(start, end))))
+        return await (await PROMISE.all(await PROMISE.all(JUSTC.Taskify(bool, outputMode, args.slice(start, end)))))[0]()
     };
     JUSTC.Output = {
         parse: JUSTC.Deprecated.parse ? undefined : (isBrowser || !JUSTC.Experiments ? function(code, outputMode = JUSTC.DefaultOutputMode) {
