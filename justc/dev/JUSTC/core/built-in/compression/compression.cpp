@@ -78,28 +78,28 @@ std::vector<T> COMPRESSION::CompressGeneric(
     std::vector<uint8_t> compressed;
     switch (algorithm) {
         case CompressionAlgorithm::ZLIB:
-            compressed = JustbCompiler::compressZlib(bytes, level);
+            compressed = JUSTBCompiler::compressZlib(bytes, level);
             break;
         case CompressionAlgorithm::GZIP:
-            compressed = JustbCompiler::compressGzip(bytes, level);
+            compressed = JUSTBCompiler::compressGzip(bytes, level);
             break;
         case CompressionAlgorithm::BZIP2:
-            compressed = JustbCompiler::compressBzip2(bytes, level);
+            compressed = JUSTBCompiler::compressBzip2(bytes, level);
             break;
         case CompressionAlgorithm::LZMA:
-            compressed = JustbCompiler::compressLzma(bytes, level);
+            compressed = JUSTBCompiler::compressLzma(bytes, level);
             break;
         case CompressionAlgorithm::ZSTD:
-            compressed = JustbCompiler::compressZstd(bytes, level);
+            compressed = JUSTBCompiler::compressZstd(bytes, level);
             break;
         case CompressionAlgorithm::LZ4:
-            compressed = JustbCompiler::compressLz4(bytes);
+            compressed = JUSTBCompiler::compressLz4(bytes);
             break;
         case CompressionAlgorithm::SNAPPY:
-            compressed = JustbCompiler::compressSnappy(bytes);
+            compressed = JUSTBCompiler::compressSnappy(bytes);
             break;
         case CompressionAlgorithm::DEFLATE:
-            compressed = JustbCompiler::compressDeflate(bytes, level);
+            compressed = JUSTBCompiler::compressDeflate(bytes, level);
             break;
         default:
             throw std::runtime_error("Unsupported compression algorithm");
@@ -126,7 +126,7 @@ std::vector<T> COMPRESSION::DecompressGeneric(
     
     std::vector<uint8_t> compressedBytes = convertToBytes(data, 8);
     
-    std::vector<uint8_t> decompressed = JustbLoader::decompressData(
+    std::vector<uint8_t> decompressed = JUSTBLoader::decompressData(
         compressedBytes, 
         static_cast<uint8_t>(algorithm), 
         originalSize

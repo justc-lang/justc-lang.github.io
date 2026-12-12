@@ -43,10 +43,6 @@ SOFTWARE.
 #include "lexer.emscripten.h"
 #endif
 
-namespace {
-    std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
-}
-
 Lexer::Lexer(const std::string& input, const bool& warn, const bool& requireDot, const bool& useDollarBefore) : input(input), warn(warn), position(0), dollarBefore(false), requireDot(requireDot), useDollarBefore(useDollarBefore), braceDepth(0), bracketDepth(0), parenthesisDepth(0), waitFor(0), firstBrace(0), firstBracket(0), firstParenthesis(0) {
     if (input.empty()) {
         throw std::invalid_argument("Invalid Input.");
@@ -59,20 +55,15 @@ Lexer::Lexer(const std::string& input, const bool& warn, const bool& requireDot,
 }
 
 bool Lexer::isValidUTF8(const std::string& str) {
-    try {
-        std::wstring wstr = converter.from_bytes(str);
-        return true;
-    } catch (...) {
-        return false;
-    }
+    return UnicodeUtility::isValidUTF8(str);
 }
 
 std::string Lexer::toUTF8(const std::wstring& wstr) {
-    return converter.to_bytes(wstr);
+    return UnicodeUtility::toUTF8(wstr);
 }
 
 std::wstring Lexer::fromUTF8(const std::string& str) {
-    return converter.from_bytes(str);
+    return UnicodeUtility::fromUTF8(str);
 }
 
 bool Lexer::isUnicodeLetter(char ch) const {

@@ -693,13 +693,7 @@ struct Value {
     double toNumber() const;
     bool toBoolean() const;
 
-    std::wstring toWString() const {
-        try {
-            return std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(string_value);
-        } catch (...) {
-            return L"";
-        }
-    }
+    std::wstring toWString() const;
 
     bool isObject() const {
         switch (type) {
@@ -752,18 +746,7 @@ struct Value {
     static Value createJsonObject(const std::unordered_map<std::string, Value>& obj);
     static Value createJsonArray(const std::vector<Value>& arr);
 
-    static Value createString(const std::wstring& wstr) {
-        Value result;
-        result.type = DataType::STRING;
-        try {
-            result.string_value = std::wstring_convert<std::codecvt_utf8<wchar_t>>().to_bytes(wstr);
-            result.name = "\"" + result.string_value + "\"";
-        } catch (...) {
-            result.string_value = "";
-            result.name = "\"\"";
-        }
-        return result;
-    }
+    static Value createString(const std::wstring& wstr);
 
     template<typename T>
     static Value createNumberWithType(T num, NumericType numType);

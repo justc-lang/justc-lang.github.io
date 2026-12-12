@@ -74,7 +74,7 @@ std::string outputString(const std::string& mode, const ParseResult& result) {
             return "{\"error\":\"" + JsonSerializer::escapeJsonString(result.error) + "\"}";
         } else {
             std::stringstream ss;
-            JustbCompiler::compile(result, ss);
+            JUSTBCompiler::compile(result, ss);
             
             std::stringstream json;
             json << "{";
@@ -615,7 +615,7 @@ char* load(const unsigned char* bytes, size_t length, const char* outputMode) {
 
     std::string data(reinterpret_cast<const char*>(bytes), length);
     std::stringstream ss(data);
-    ParseResult result = JustbLoader::load(ss);
+    ParseResult result = JUSTBLoader::load(ss);
 
     std::string json = outputString(mode, result);
     return strdup(json.c_str());

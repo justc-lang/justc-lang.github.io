@@ -450,6 +450,10 @@ bool Value::toBoolean() const {
     }
 }
 
+std::wstring Value::toWString() const {
+    return UnicodeUtility::fromUTF8(string_value);
+}
+
 Value Value::createNumber(double num) {
     Value result;
     result.type = DataType::NUMBER;
@@ -563,6 +567,14 @@ Value Value::createJsonArray(const std::vector<Value>& arr) {
     result.object_type = DataType::JSON_ARRAY;
     result.array_elements = arr;
     result.name = "Array";
+    return result;
+}
+
+Value Value::createString(const std::wstring& wstr) {
+    Value result;
+    result.type = DataType::STRING;
+    result.string_value = UnicodeUtility::toUTF8(wstr);
+    result.name = "\"" + result.string_value + "\"";
     return result;
 }
 
@@ -1512,6 +1524,11 @@ Parser::Parser(
     memoryProperties["functions"] = builtinObjectFunction("memory.functions");
     memoryProperties["pointers"] = builtinObjectFunction("memory.pointers");
     builtinObject("memory", memoryProperties);
+
+    Value isCompileTimeValue = Value::createBoolean(isCompileTime || parsertype == ParserType::OPTIMIZE);
+    isCompileTimeValue.name = "isCompileTime";
+    variables["isCompileTime"] = isCompileTimeValue;
+    constVars["isCompileTime"] = true;
 
     builtinClasses();
 }
@@ -9146,7 +9163,7 @@ bool Parser::isBuiltinFunction(const std::string& name) {
 void Parser::handleBuiltinVariableAssignment(const std::string& name, const Value& value, size_t startPos) {
     if (name == "charType") {
         updateCharType(lazy(value).toString(), startPos);
-    } else if (name == "JUSTC") {
+    } else {
         throw std::runtime_error("Attempt to redefine readonly built-in variable \"" + name + "\" at " + Utility::position(startPos, input));
     }
 }

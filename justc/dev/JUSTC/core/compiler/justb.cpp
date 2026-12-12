@@ -47,15 +47,15 @@ SOFTWARE.
     #include "justb.emscripten.h"
 #endif
 
-int JustbCompiler::compressionLevel = 6;
-bool JustbCompiler::autoSelect = true;
-double JustbCompiler::minCompressionRatio = 0.01;
+int JUSTBCompiler::compressionLevel = 6;
+bool JUSTBCompiler::autoSelect = true;
+double JUSTBCompiler::minCompressionRatio = 0.01;
 
-std::vector<uint8_t> JustbCompiler::compressNone(const std::vector<uint8_t>& data) {
+std::vector<uint8_t> JUSTBCompiler::compressNone(const std::vector<uint8_t>& data) {
     return data;
 }
 
-std::vector<uint8_t> JustbCompiler::compressZlib(const std::vector<uint8_t>& data, int level) {
+std::vector<uint8_t> JUSTBCompiler::compressZlib(const std::vector<uint8_t>& data, int level) {
     std::vector<uint8_t> result;
     uLongf compressedSize = compressBound(static_cast<uLong>(data.size()));
     result.resize(compressedSize);
@@ -68,7 +68,7 @@ std::vector<uint8_t> JustbCompiler::compressZlib(const std::vector<uint8_t>& dat
     return {};
 }
 
-std::vector<uint8_t> JustbCompiler::compressGzip(const std::vector<uint8_t>& data, int level) {
+std::vector<uint8_t> JUSTBCompiler::compressGzip(const std::vector<uint8_t>& data, int level) {
     std::vector<uint8_t> result;
     z_stream stream;
     memset(&stream, 0, sizeof(stream));
@@ -94,7 +94,7 @@ std::vector<uint8_t> JustbCompiler::compressGzip(const std::vector<uint8_t>& dat
     return {};
 }
 
-std::vector<uint8_t> JustbCompiler::compressBzip2(const std::vector<uint8_t>& data, int level) {
+std::vector<uint8_t> JUSTBCompiler::compressBzip2(const std::vector<uint8_t>& data, int level) {
     std::vector<uint8_t> result;
     unsigned int compressedSize = data.size() + 1024;
     result.resize(compressedSize);
@@ -113,7 +113,7 @@ std::vector<uint8_t> JustbCompiler::compressBzip2(const std::vector<uint8_t>& da
     return {};
 }
 
-std::vector<uint8_t> JustbCompiler::compressLzma(const std::vector<uint8_t>& data, int level) {
+std::vector<uint8_t> JUSTBCompiler::compressLzma(const std::vector<uint8_t>& data, int level) {
     std::vector<uint8_t> result;
     lzma_stream stream = LZMA_STREAM_INIT;
     
@@ -140,7 +140,7 @@ std::vector<uint8_t> JustbCompiler::compressLzma(const std::vector<uint8_t>& dat
     return {};
 }
 
-std::vector<uint8_t> JustbCompiler::compressZstd(const std::vector<uint8_t>& data, int level) {
+std::vector<uint8_t> JUSTBCompiler::compressZstd(const std::vector<uint8_t>& data, int level) {
     std::vector<uint8_t> result;
     size_t compressedSize = ZSTD_compressBound(data.size());
     result.resize(compressedSize);
@@ -153,7 +153,7 @@ std::vector<uint8_t> JustbCompiler::compressZstd(const std::vector<uint8_t>& dat
     return {};
 }
 
-std::vector<uint8_t> JustbCompiler::compressLz4(const std::vector<uint8_t>& data) {
+std::vector<uint8_t> JUSTBCompiler::compressLz4(const std::vector<uint8_t>& data) {
     std::vector<uint8_t> result;
     int maxSize = LZ4_compressBound(static_cast<int>(data.size()));
     result.resize(maxSize);
@@ -172,7 +172,7 @@ std::vector<uint8_t> JustbCompiler::compressLz4(const std::vector<uint8_t>& data
     return {};
 }
 
-std::vector<uint8_t> JustbCompiler::compressSnappy(const std::vector<uint8_t>& data) {
+std::vector<uint8_t> JUSTBCompiler::compressSnappy(const std::vector<uint8_t>& data) {
     std::vector<uint8_t> result;
     size_t compressedSize = snappy::MaxCompressedLength(data.size());
     result.resize(compressedSize);
@@ -188,7 +188,7 @@ std::vector<uint8_t> JustbCompiler::compressSnappy(const std::vector<uint8_t>& d
     return result;
 }
 
-std::vector<uint8_t> JustbCompiler::compressDeflate(const std::vector<uint8_t>& data, int level) {
+std::vector<uint8_t> JUSTBCompiler::compressDeflate(const std::vector<uint8_t>& data, int level) {
     std::vector<uint8_t> result;
     z_stream stream;
     memset(&stream, 0, sizeof(stream));
@@ -214,7 +214,7 @@ std::vector<uint8_t> JustbCompiler::compressDeflate(const std::vector<uint8_t>& 
     return {};
 }
 
-CompressionResult JustbCompiler::tryCompression(const std::vector<uint8_t>& data, CompressionAlgorithm algorithm, int level) {
+CompressionResult JUSTBCompiler::tryCompression(const std::vector<uint8_t>& data, CompressionAlgorithm algorithm, int level) {
     CompressionResult result;
     result.algorithm = algorithm;
     result.originalSize = data.size();
@@ -281,7 +281,7 @@ CompressionResult JustbCompiler::tryCompression(const std::vector<uint8_t>& data
     return result;
 }
 
-CompressionResult JustbCompiler::selectBestCompression(const std::vector<uint8_t>& data, bool noCompression) {
+CompressionResult JUSTBCompiler::selectBestCompression(const std::vector<uint8_t>& data, bool noCompression) {
     if (!autoSelect || data.empty() || noCompression) {
         return tryCompression(data, CompressionAlgorithm::NONE);
     }
@@ -320,13 +320,13 @@ CompressionResult JustbCompiler::selectBestCompression(const std::vector<uint8_t
     return best;
 }
 
-bool JustbCompiler::compile(const ParseResult& result, const std::string& outputPath, bool noCompression, bool optimize, bool logs, const std::string& code, const std::string& file) {
+bool JUSTBCompiler::compile(const ParseResult& result, const std::string& outputPath, bool noCompression, bool optimize, bool logs, const std::string& code, const std::string& file) {
     std::ofstream out(outputPath, std::ios::binary);
     if (!out) return false;
     return compile(result, out, noCompression, optimize, logs, code, file);
 }
 
-bool JustbCompiler::compile(const ParseResult& result, std::ostream& out, bool noCompression, bool optimize, bool logs, const std::string& code, const std::string& file) {
+bool JUSTBCompiler::compile(const ParseResult& result, std::ostream& out, bool noCompression, bool optimize, bool logs, const std::string& code, const std::string& file) {
     #ifndef JUSTC_NOCEREAL
         try {
             ParseResult input = result;

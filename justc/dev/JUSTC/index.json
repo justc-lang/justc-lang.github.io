@@ -1,5 +1,5 @@
 [
-"https://just.js.org/justc/dev/JUSTC/core/entry/jsapi.cpp",
+"https://just.js.org/justc/dev/JUSTC/core/entry/wasm.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/lexer.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/parser.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/parser/json.cpp",
@@ -23,7 +23,7 @@
 "https://just.js.org/justc/dev/JUSTC/core/compiler/justb.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/loader/justb.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/built-in/compression/compression.cpp",
-"https://just.js.org/justc/dev/JUSTC/core/entry/cli.cpp",
+"https://just.js.org/justc/dev/JUSTC/core/entry/native.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/lexer.h",
 "https://just.js.org/justc/dev/JUSTC/core/parser.h",
 "https://just.js.org/justc/dev/JUSTC/core/parser/json.hpp",

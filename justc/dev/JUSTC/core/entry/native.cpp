@@ -695,7 +695,7 @@ void handleCompileJustb(const CommandLineFlags& flags) {
     }
 
     std::stringstream ss;
-    if (!JustbCompiler::compile(result, ss, flags.noCompression, flags.optimization, true, code, flags.input)) {
+    if (!JUSTBCompiler::compile(result, ss, flags.noCompression, flags.optimization, true, code, flags.input)) {
         throwError("Failed to compile to JUSTB");
     }
 
@@ -715,7 +715,7 @@ void handleExecuteJustb(const CommandLineFlags& flags) {
 
     std::string data = readFile(flags.input);
     std::stringstream ss(data);
-    ParseResult result = JustbLoader::load(ss);
+    ParseResult result = JUSTBLoader::load(ss);
 
     if (!result.error.empty()) {
         throwError(result.error);
@@ -823,7 +823,7 @@ int main(int argc, char* argv[]) {
             #endif
 
             std::stringstream appss(appstr);
-            ParseResult result = JustbLoader::load(appss);
+            ParseResult result = JUSTBLoader::load(appss);
             
             if (!result.error.empty()) throwError(result.error);
             else return 0;

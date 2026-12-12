@@ -164,7 +164,7 @@ SOFTWARE.
         stringify: true,
         parseAsync: true,
         executeAsync: true
-    }
+    };
 
     if (!isBrowser && !JUSTC.JUSTC && !JUSTC.WASM && JUSTC.NodeWASM) {JUSTC.JUSTC = JUSTC.NodeWASM}
     else if (isBrowser && globalThis_.__justc__) throw new JUSTC.Error(JUSTC.Errors.environment);
@@ -871,7 +871,7 @@ SOFTWARE.
         }
     };
 
-    JUSTC.DefaultOutputMode = 'json';
+    JUSTC.DefaultOutputMode = 'object';
 
     JUSTC.TryCatchLog = function(func, log) {
         try {
@@ -880,6 +880,11 @@ SOFTWARE.
             CONSOLE.log(log);
             throw error
         }
+    };
+
+    JUSTC.Emit = function(jsonstr, mode) {
+        if (mode == 'json') return jsonstr;
+        else return JUSTC.TryCatchLog(()=>json_.parse(jsonstr), jsonstr);
     };
 
     JUSTC.Parse = function(code, execute = false, outputMode = JUSTC.DefaultOutputMode) {
@@ -894,7 +899,7 @@ SOFTWARE.
             const resultJson = JUSTC.WASM.UTF8ToString(resultPtr);
             JUSTC.WASM.ccall('free_string', null, ['number'], [resultPtr]);
 
-            return JUSTC.TryCatchLog(()=>json_.parse(resultJson), resultJson)
+            return JUSTC.Emit(resultJson, outputMode)
         } catch (error) {
             CONSOLE.error(JUSTC.Errors.executionError, error);
             throw new JUSTC.Error(error)
@@ -913,7 +918,7 @@ SOFTWARE.
             const resultJson = JUSTC.WASM.UTF8ToString(resultPtr);
             JUSTC.WASM.ccall('free_string', null, ['number'], [resultPtr]);
 
-            return JUSTC.TryCatchLog(()=>json_.parse(resultJson), resultJson)
+            return JUSTC.Emit(resultJson, outputMode)
         } catch (error) {
             CONSOLE.error(JUSTC.Errors.executionError, error);
             throw new JUSTC.Error(error)
@@ -958,7 +963,7 @@ SOFTWARE.
     };
 
     JUSTC.OutputModes = [
-        'json', 'xml', 'yaml', 'justo', 'justb'
+        'json', 'xml', 'yaml', 'justo', 'justb', 'object'
     ];
 
     JUSTC.VFS = isBrowser ? class VirtualFileSystem {

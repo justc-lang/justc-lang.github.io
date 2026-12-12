@@ -41,7 +41,7 @@ SOFTWARE.
 #include <lzma.h>
 #include "../parser.h"
 
-std::vector<uint8_t> JustbLoader::decompressData(const std::vector<uint8_t>& compressedData, uint8_t compressionType, size_t originalSize) {
+std::vector<uint8_t> JUSTBLoader::decompressData(const std::vector<uint8_t>& compressedData, uint8_t compressionType, size_t originalSize) {
     if (compressionType == 0) { // NONE
         return compressedData;
     }
@@ -163,13 +163,13 @@ std::vector<uint8_t> JustbLoader::decompressData(const std::vector<uint8_t>& com
     return compressedData;
 }
 
-ParseResult JustbLoader::load(const std::string& inputPath, const std::string& entryFunction) {
+ParseResult JUSTBLoader::load(const std::string& inputPath, const std::string& entryFunction) {
     std::ifstream in(inputPath, std::ios::binary);
     if (!in) throw std::runtime_error("Cannot open JUSTB file");
     return load(in);
 }
 
-ParseResult JustbLoader::load(std::istream& in, const std::string& entryFunction) {
+ParseResult JUSTBLoader::load(std::istream& in, const std::string& entryFunction) {
     #ifndef JUSTC_NOCEREAL
         JUSTB::Header header;
         if (!JUSTB::readHeader(in, header) || !JUSTB::validateHeader(header)) {

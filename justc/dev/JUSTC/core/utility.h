@@ -302,11 +302,30 @@ public:
     static Value fmod(const Value& left, const Value& right);
 };
 class UnicodeUtility {
+private:
+    static auto& getConverter() {
+        #if defined(_MSC_VER)
+            #pragma warning(push)
+            #pragma warning(disable : 4996)
+        #elif defined(__GNUC__) || defined(__clang__)
+            #pragma GCC diagnostic push
+            #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+        #endif
+        
+        static thread_local std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+        
+        #if defined(_MSC_VER)
+            #pragma warning(pop)
+        #elif defined(__GNUC__) || defined(__clang__)
+            #pragma GCC diagnostic pop
+        #endif
+
+        return converter;
+    }
 public:
     static bool isValidUTF8(const std::string& str) {
         try {
-            std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
-            std::wstring wstr = converter.from_bytes(str);
+            (void)getConverter().from_bytes(str);
             return true;
         } catch (...) {
             return false;
@@ -315,8 +334,7 @@ public:
 
     static std::string toUTF8(const std::wstring& wstr) {
         try {
-            std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
-            return converter.to_bytes(wstr);
+            return getConverter().to_bytes(wstr);
         } catch (...) {
             return "";
         }
@@ -324,8 +342,7 @@ public:
 
     static std::wstring fromUTF8(const std::string& str) {
         try {
-            std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
-            return converter.from_bytes(str);
+            return getConverter().from_bytes(str);
         } catch (...) {
             return L"";
         }

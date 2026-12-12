@@ -48,7 +48,7 @@ struct CompressionResult {
     #endif
 #endif
 
-class JustbCompiler {
+class JUSTBCompiler {
 public:
     static bool compile(const ParseResult& result, const std::string& outputPath, bool noCompression = false, bool optimize = true, bool logs = DEFAULT_LOGS, const std::string& code = "", const std::string& file= "");
     static bool compile(const ParseResult& result, std::ostream& out, bool noCompression = false, bool optimize = true, bool logs = DEFAULT_LOGS, const std::string& code = "", const std::string& file = "");

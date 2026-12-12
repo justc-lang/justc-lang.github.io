@@ -30,7 +30,7 @@ SOFTWARE.
 #include <string>
 #include <fstream>
 
-class JustbLoader {
+class JUSTBLoader {
 public:
     static std::vector<uint8_t> decompressData(const std::vector<uint8_t>& compressedData, uint8_t compressionType, size_t originalSize);
     static ParseResult load(const std::string& inputPath, const std::string& entryFunction = "main");
