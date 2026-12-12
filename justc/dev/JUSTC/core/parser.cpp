@@ -5817,10 +5817,14 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
 
             case "task.sleep"_h: {
                 #ifdef __EMSCRIPTEN__
-                    emscripten_sleep(static_cast<uint32_t>(args[0].toNumber()));
-                #else
-                    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(args[0].toNumber())));
+                    if (runAsync) {
+                        try {
+                            emscripten_sleep(static_cast<uint32_t>(args[0].toNumber()));
+                            return Value::createNull();
+                        } catch (...) {}
+                    }
                 #endif
+                std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(args[0].toNumber())));
                 return Value::createNull();
             }
 

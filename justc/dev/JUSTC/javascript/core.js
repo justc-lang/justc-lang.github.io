@@ -155,6 +155,16 @@ SOFTWARE.
     JUSTC.Initialized = false;
     JUSTC.HasLuau = false;
     JUSTC.JUSTB_JS_API = false;
+    JUSTC.Asyncify = true;
+
+    JUSTC.Deprecated = {
+        parse: true,
+        execute: false,
+        initialize: false,
+        stringify: true,
+        parseAsync: true,
+        executeAsync: true
+    }
 
     if (!isBrowser && !JUSTC.JUSTC && !JUSTC.WASM && JUSTC.NodeWASM) {JUSTC.JUSTC = JUSTC.NodeWASM}
     else if (isBrowser && globalThis_.__justc__) throw new JUSTC.Error(JUSTC.Errors.environment);
@@ -884,41 +894,30 @@ SOFTWARE.
             const resultJson = JUSTC.WASM.UTF8ToString(resultPtr);
             JUSTC.WASM.ccall('free_string', null, ['number'], [resultPtr]);
 
-            const result = JUSTC.TryCatchLog(()=>json_.parse(resultJson), resultJson);
-
-            return result
+            return JUSTC.TryCatchLog(()=>json_.parse(resultJson), resultJson)
         } catch (error) {
             CONSOLE.error(JUSTC.Errors.executionError, error);
-            throw error;
+            throw new JUSTC.Error(error)
         }
     };
     JUSTC.AsyncParse = async function(code, execute, outputMode = JUSTC.DefaultOutputMode) {
-        return new PROMISE((resolve, reject) => {
-            try {
-                setTimeout(() => {
-                    try {
-                        const resultPtr = JUSTC.WASM.ccall(
-                            'parse',
-                            'number',
-                            ['string', 'boolean', 'boolean', 'string'],
-                            [code, execute, true, outputMode]
-                        );
+        try {
+            const resultPtr = await JUSTC.WASM.ccall(
+                'parse',
+                'number',
+                ['string', 'boolean', 'boolean', 'string'],
+                [code, execute, true, outputMode],
+                { async: true }
+            );
 
-                        const resultJson = JUSTC.WASM.UTF8ToString(resultPtr);
-                        JUSTC.WASM.ccall('free_string', null, ['number'], [resultPtr]);
+            const resultJson = JUSTC.WASM.UTF8ToString(resultPtr);
+            JUSTC.WASM.ccall('free_string', null, ['number'], [resultPtr]);
 
-                        const result = JUSTC.TryCatchLog(()=>json_.parse(resultJson), resultJson);
-
-                        resolve(result)
-                    } catch (error) {
-                        console.error(JUSTC.Errors.executionError, error);
-                        reject(new JUSTC.Error(JUSTC.Errors.executionError, error))
-                    }
-                }, 0)
-            } catch (error) {
-                reject(error)
-            }
-        })
+            return JUSTC.TryCatchLog(()=>json_.parse(resultJson), resultJson)
+        } catch (error) {
+            CONSOLE.error(JUSTC.Errors.executionError, error);
+            throw new JUSTC.Error(error)
+        }
     };
 
     JUSTC.CheckWASM = function() {
@@ -1364,7 +1363,7 @@ SOFTWARE.
         return await PROMISE.all(await PROMISE.all(JUSTC.Taskify(bool, outputMode, args.slice(start, end))))
     };
     JUSTC.Output = {
-        parse: isBrowser || !JUSTC.Experiments ? function(code, outputMode = JUSTC.DefaultOutputMode) {
+        parse: JUSTC.Deprecated.parse ? undefined : (isBrowser || !JUSTC.Experiments ? function(code, outputMode = JUSTC.DefaultOutputMode) {
             JUSTC.Check(code);
             if (!JUSTC.OutputModes.includes(outputMode)) throw new JUSTC.Error(JUSTC.Errors.outputMode);
 
@@ -1377,8 +1376,8 @@ SOFTWARE.
             }
         } : async function(...code) {
             return await JUSTC.AsyncOutput(false, code)
-        },
-        execute: isBrowser || !JUSTC.Experiments ? function(code, outputMode = JUSTC.DefaultOutputMode) {
+        }),
+        execute: JUSTC.Deprecated.execute ? undefined : ((isBrowser || !JUSTC.Experiments) && !JUSTC.Asyncify ? function(code, outputMode = JUSTC.DefaultOutputMode) {
             JUSTC.Check(code);
             if (!JUSTC.OutputModes.includes(outputMode)) throw new JUSTC.Error(JUSTC.Errors.outputMode);
 
@@ -1392,21 +1391,21 @@ SOFTWARE.
             }
         } : async function(...code) {
             return await JUSTC.AsyncOutput(true, code)
-        },
-        initialize: isBrowser ? async function(excludeLuau = false) {
+        }),
+        initialize: JUSTC.Deprecated.initialize ? undefined : (isBrowser ? async function(excludeLuau = false) {
             if (typeof excludeLuau != 'boolean') throw new JUSTC.Error(JUSTC.Errors.boolInput0);
             await JUSTC.InitWASM(excludeLuau);
         } : async function() {
             await JUSTC.InitWASM();
-        },
-        stringify: function(JavaScriptObjectNotation) {
+        }),
+        stringify: JUSTC.Deprecated.stringify ? undefined : function(JavaScriptObjectNotation) {
             if (typeof JavaScriptObjectNotation != 'object') throw new JUSTC.Error(JUSTC.Errors.objectInput);
             return JUSTC.fromJSON(JavaScriptObjectNotation);
         },
-        parseAsync: isBrowser && JUSTC.Experiments ? async function(...code) {
+        parseAsync: isBrowser && JUSTC.Experiments && !JUSTC.Deprecated.parseAsync ? async function(...code) {
             return await JUSTC.AsyncOutput(false, code);
         } : undefined,
-        executeAsync: isBrowser && JUSTC.Experiments ? async function(...code) {
+        executeAsync: isBrowser && JUSTC.Experiments && !JUSTC.Deprecated.executeAsync ? async function(...code) {
             return await JUSTC.AsyncOutput(true, code);
         } : undefined,
 
