@@ -22,7 +22,7 @@
 JUSTC is a free and open-source software, made for Just an Ultimate Site Tool, the Web, and everything else.
 
 ## Features
-- JUSTC is **compilable** to `.justb` (JUSTB);
+- JUSTC is **compilable** to `.justb` (JUSTB) and executables on Windows (`.exe`) and Ubuntu;
 - **Interpretable**;
 - **Serializable** to JSON, JUSTO, XML, YAML;
 - **Cross-platform**: Windows, Ubuntu, WebAssembly (JavaScript&nbsp;- Node.js and browsers).
@@ -207,3 +207,14 @@ https://github.com/facebook/zstd/blob/dev/COPYING
   **QuickJS**, **QuickJS CMake**, **Snappy**, **XZ Utils**,
   **zlib** and **Zstandard**
   for their excellent work, which made JUSTC possible.
+
+---
+<br><br><br>
+<div align="center">
+    
+## Made by [JustStudio.](https://juststudio.is-a.dev/)
+<a href="https://juststudio.is-a.dev/"><img src="https://img.juststudio.is-a.dev/banner2.png">
+</a><br>
+<sup> `Copyright (c) 2025-2026 JustStudio. All rights reserved.` </sup>
+
+</div>
