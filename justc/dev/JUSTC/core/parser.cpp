@@ -1413,21 +1413,72 @@ Parser::Parser(
     mathProperties["tan"]       = builtinObjectFunction("math.tan");
     mathProperties["toDegrees"] = builtinObjectFunction("math.toDegrees");
     mathProperties["toRadians"] = builtinObjectFunction("math.toRadians");
-    mathProperties["pi128"]     = Value::createNumberWithType(Math::PI128, NumericType::FLOAT128);
-    mathProperties["pi256"]     = Value::createNumberWithType(Math::PI256, NumericType::FLOAT256);
-    mathProperties["pi512"]     = Value::createNumberWithType(Math::PI512, NumericType::FLOAT512);
-    mathProperties["pi1024"]    = Value::createNumberWithType(Math::PI1024, NumericType::FLOAT1024);
-    mathProperties["e128"]     = Value::createNumberWithType(Math::E128, NumericType::FLOAT128);
-    mathProperties["e256"]     = Value::createNumberWithType(Math::E256, NumericType::FLOAT256);
-    mathProperties["e512"]     = Value::createNumberWithType(Math::E512, NumericType::FLOAT512);
-    mathProperties["e1024"]    = Value::createNumberWithType(Math::E1024, NumericType::FLOAT1024);
 
     mathProperties["constants"] = createLazy([this](const std::vector<Value>& args) -> Value {
         std::unordered_map<std::string, Value> mathConstants;
         mathConstants["pi"] = numberToValue(Math::PI);
         mathConstants["e"] = numberToValue(Math::E);
 
-        mathConstants["f32"] = this->createObject("math.constants.f32", {});
+        mathConstants["f64"] = this->createObject("math.constants.f64", mathConstants);
+
+        std::unordered_map<std::string, Value> mathConstF32;
+        mathConstF32["pi"] = Value::createNumberWithType(static_cast<float>(Math::PI), NumericType::FLOAT32);
+        mathConstF32["e"] = Value::createNumberWithType(static_cast<float>(Math::E), NumericType::FLOAT32);
+        mathConstants["f32"] = this->createObject("math.constants.f32", mathConstF32);
+
+        std::unordered_map<std::string, Value> mathConstF16;
+        mathConstF16["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::PI_<float16_t>(), NumericType::FLOAT16);
+        }, "math.constants.f16.pi");
+        mathConstF16["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::E_<float16_t>(), NumericType::FLOAT16);
+        }, "math.constants.f16.e");
+        mathConstants["f16"] = this->createObject("math.constants.f16", mathConstF16);
+
+        std::unordered_map<std::string, Value> mathConstB16;
+        mathConstB16["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::PI_<bfloat16_t>(), NumericType::BFLOAT16);
+        }, "math.constants.b16.pi");
+        mathConstB16["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::E_<bfloat16_t>(), NumericType::BFLOAT16);
+        }, "math.constants.b16.e");
+        mathConstants["b16"] = this->createObject("math.constants.b16", mathConstB16);
+
+        std::unordered_map<std::string, Value> mathConstF128;
+        mathConstF128["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::PI_<float128_t>(), NumericType::FLOAT128);
+        }, "math.constants.f128.pi");
+        mathConstF128["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::E_<float128_t>(), NumericType::FLOAT128);
+        }, "math.constants.f128.e");
+        mathConstants["f128"] = this->createObject("math.constants.f128", mathConstF128);
+
+        std::unordered_map<std::string, Value> mathConstF256;
+        mathConstF256["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::PI_<float256_t>(), NumericType::FLOAT256);
+        }, "math.constants.f256.pi");
+        mathConstF256["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::E_<float256_t>(), NumericType::FLOAT256);
+        }, "math.constants.f256.e");
+        mathConstants["f256"] = this->createObject("math.constants.f256", mathConstF256);
+
+        std::unordered_map<std::string, Value> mathConstF512;
+        mathConstF512["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::PI_<float512_t>(), NumericType::FLOAT512);
+        }, "math.constants.f512.pi");
+        mathConstF512["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::E_<float512_t>(), NumericType::FLOAT512);
+        }, "math.constants.f512.e");
+        mathConstants["f512"] = this->createObject("math.constants.f512", mathConstF512);
+
+        std::unordered_map<std::string, Value> mathConstF1024;
+        mathConstF1024["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::PI_<float1024_t>(), NumericType::FLOAT1024);
+        }, "math.constants.f1024.pi");
+        mathConstF1024["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+            return Value::createNumberWithType(Math::E_<float1024_t>(), NumericType::FLOAT1024);
+        }, "math.constants.f1024.e");
+        mathConstants["f1024"] = this->createObject("math.constants.f1024", mathConstF1024);
 
         return this->createObject("math.constants", mathConstants);
     }, "math.constants");
@@ -4126,15 +4177,6 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
         case "math.log2e"_h: return numberToValue(Math::LOG2E);
         case "math.log10e"_h: return numberToValue(Math::LOG10E);
 
-        case "math.pi128"_h: return Value::createNumberWithType(Math::PI128, NumericType::FLOAT128);
-        case "math.pi256"_h: return Value::createNumberWithType(Math::PI256, NumericType::FLOAT256);
-        case "math.pi512"_h: return Value::createNumberWithType(Math::PI512, NumericType::FLOAT512);
-        case "math.pi1024"_h: return Value::createNumberWithType(Math::PI1024, NumericType::FLOAT1024);
-        case "math.e128"_h: return Value::createNumberWithType(Math::E128, NumericType::FLOAT128);
-        case "math.e256"_h: return Value::createNumberWithType(Math::E256, NumericType::FLOAT256);
-        case "math.e512"_h: return Value::createNumberWithType(Math::E512, NumericType::FLOAT512);
-        case "math.e1024"_h: return Value::createNumberWithType(Math::E1024, NumericType::FLOAT1024);
-
         case "valueof"_h: return functionVALUE(args);
         case "String"_h: return functionSTRING(args);
         case "Link"_h: return functionLINK(args);
@@ -6657,7 +6699,7 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
         auto constIt = constVars.find(varName);
         var.isConst = (constIt != constVars.end() && constIt->second);
 
-        if (var.type == DataType::LAZY) {
+        if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
             Value v = callFunction(var, {}, currentToken().start, doExecute);
             v.isVariable = true;
             v.variable = varName;
@@ -6683,7 +6725,7 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
                         auto constIt = constVars.find(varName);
                         var.isConst = (constIt != constVars.end() && constIt->second);
 
-                        if (var.type == DataType::LAZY) {
+                        if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
                             Value v = callFunction(var, {}, currentToken().start, doExecute);
                             v.isVariable = true;
                             v.variable = varName;
@@ -6709,7 +6751,7 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
             auto constIt = constVars.find(varName);
             var.isConst = (constIt != constVars.end() && constIt->second);
 
-            if (var.type == DataType::LAZY) {
+            if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
                 Value v = callFunction(var, {}, currentToken().start, doExecute);
                 v.isVariable = true;
                 v.variable = varName;
@@ -8210,6 +8252,7 @@ bool Parser::canCall(const DataType& t) {
         case DataType::CLASS:
         case DataType::ENUM:
         case DataType::LAZY:
+        case DataType::DYNAMIC:
             return true;
         default: return false;
     }
@@ -8221,6 +8264,7 @@ Value Parser::callFunction(const Value& function, const std::vector<Value>& args
         return onExecDisabled(startPos, function.name);
     } else if (function.native) {
         if (function.type == DataType::LAZY) return evaluateLazy(function, args, startPos);
+        else if (function.type == DataType::DYNAMIC) return executeFunction(function.string_value, args, startPos);
         else if (static_cast<bool>(function.numeric_data)) return executeFunction(function.getNumericValue<uint32_t>(), args, startPos);
         else return executeFunction(function.name, args, startPos);
     }
@@ -8924,7 +8968,7 @@ Value Parser::parseObjectPropertyAccess(bool doExecute, bool set) {
     }
 }
 Value Parser::lazy(const Value& val) {
-    if (val.type == DataType::LAZY) return callFunction(val, {}, currentToken().start, doExecute);
+    if (val.type == DataType::LAZY || val.type == DataType::DYNAMIC) return callFunction(val, {}, currentToken().start, doExecute);
     return val;
 }
 std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const std::string& propName, const Access& requestAccess) {
@@ -9376,7 +9420,7 @@ Value Parser::getGlobal(const std::string& name) {
     var.variable = name;
     var.varType = VariableType::GLOBAL;
     var.isConst = isGlobalConst(name);
-    if (var.type == DataType::LAZY) {
+    if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
         Value v = callFunction(var, {}, currentToken().start, doExecute);
         v.isVariable = true;
         v.variable = name;
@@ -9438,7 +9482,7 @@ Value Parser::getLocal(uint64_t scope, const std::string& name) {
             var.variable = name;
             var.varType = VariableType::LOCAL;
             var.isConst = isLocalConst(scope, name);
-            if (var.type == DataType::LAZY) {
+            if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
                 Value v = callFunction(var, {}, currentToken().start, doExecute);
                 v.isVariable = true;
                 v.variable = name;
@@ -9497,7 +9541,7 @@ Value Parser::resolveVariableValueWithScopes(const std::string& varName, const b
         auto constIt = constVars.find(varName);
         var.isConst = (constIt != constVars.end() && constIt->second);
 
-        if (var.type == DataType::LAZY) {
+        if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
             Value v = callFunction(var, {}, currentToken().start, doExecute);
             v.isVariable = true;
             v.variable = varName;
@@ -10232,6 +10276,13 @@ Value Parser::createLazy(std::function<Value(const std::vector<Value>&)> func, c
     result.name = name;
     uint64_t id = setLazy_(result);
     result.setComplexData<uint64_t>(id);
+    return result;
+}
+Value Parser::createDynamic(std::function<Value(const std::vector<Value>&)> func, const std::string& name) {
+    Value result = createFunction(func);
+    result.type = DataType::DYNAMIC;
+    result.string_value = result.name;
+    result.name = name;
     return result;
 }
 

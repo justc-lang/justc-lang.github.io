@@ -188,7 +188,6 @@ enum class DataType : int8_t {
     ENUM            = 33,
     POINTER         = 34,
     NINFINITE       = 35,
-    LAZY            = 36,
 
     INT8_ARRAY      =-2,
     INT16_ARRAY     =-3,
@@ -211,6 +210,9 @@ enum class DataType : int8_t {
     FLOAT16_ARRAY   =-20,
     BFLOAT16_ARRAY  =-21,
 
+    LAZY            =-22,
+    DYNAMIC         =-23,
+    
     UNKNOWN         =-1
 };
 
@@ -1568,6 +1570,7 @@ public:
     Value createFunction(std::function<Value(const std::vector<Value>&)> func, const std::string& name = "");
     Value createFunction(std::function<Value(const std::vector<Value>&)> func, const uint32_t& hash);
     Value createLazy(std::function<Value(const std::vector<Value>&)> func, const std::string& name = "");
+    Value createDynamic(std::function<Value(const std::vector<Value>&)> func, const std::string& name = "");
     bool isFunctionValue(const Value& value) const;
     bool isFunctionId(const std::string& name) const;
     uint64_t extractFunctionId(const std::string& name) const;

@@ -190,15 +190,10 @@ public:
     static constexpr double LOG2E = 1.4426950408889634;
     static constexpr double LOG10E = 0.4342944819032518;
 
-    inline static const float128_t PI128 = boost::math::constants::pi<float128_t>();
-    inline static const float256_t PI256 = boost::math::constants::pi<float256_t>();
-    inline static const float512_t PI512 = boost::math::constants::pi<float512_t>();
-    inline static const float1024_t PI1024 = boost::math::constants::pi<float1024_t>();
-
-    inline static const float128_t E128 = boost::math::constants::e<float128_t>();
-    inline static const float256_t E256 = boost::math::constants::e<float256_t>();
-    inline static const float512_t E512 = boost::math::constants::e<float512_t>();
-    inline static const float1024_t E1024 = boost::math::constants::e<float1024_t>();
+    template<typename T>
+    static const T& PI_() {static const T v=boost::math::constants::pi<T>();return v;}                                                        // π
+    template<typename T>
+    static const T& E_() {static const T v=boost::math::constants::e<T>();return v;}                                                          // e
 
     template<typename T>
     static const T& HALF() {static const T v=boost::math::constants::half<T>();return v;}                                                     // 1/2
