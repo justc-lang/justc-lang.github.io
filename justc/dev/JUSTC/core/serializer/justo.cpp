@@ -25,11 +25,16 @@ SOFTWARE.
 */
 
 #include "justo.hpp"
-#include <sstream>
+
 #include <algorithm>
-#include <iostream>
+#include <charconv>
+#include <cstdint>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
+
 #include "../parser.h"
-#include <cmath>
 #include "../utility.h"
 #include "../version.h"
 
@@ -38,120 +43,182 @@ SOFTWARE.
 #include "json.hpp"
 #endif
 
-std::string JUSTOSerializer::escapeJUSTOString(const std::string& str) {
-    if (str.empty()) return "\"\"";
-    std::stringstream ss;
-    ss << "\"";
-    for (char c : str) {
-        switch (c) {
-            case '\"': ss << "\\\""; break;
-            case '\\': ss << "\\\\"; break;
-            case '\'': ss << "\\\'"; break;
-            default: ss << c; break;
-        }
-    }
-    ss << "\"";
-    return ss.str();
-}
+#include "../justo.hpp"
 
-std::string JUSTOSerializer::valueToJUSTO(const Value& value) {
+namespace {
+
+Value makeJUSTOCompatibleValue(const Value& value) {
     switch (value.type) {
-        case DataType::NUMBER:
-        case DataType::HEXADECIMAL:
-        case DataType::BINARY:
-        case DataType::OCTAL:
-            return "n" + Utility::numberValue2string(value);
-        case DataType::STRING:
         case DataType::LINK:
         case DataType::PATH:
         case DataType::VARIABLE:
-            return escapeJUSTOString(value.string_value);
-        case DataType::BOOLEAN:
-            return value.boolean_value ? "1" : "0";
-        case DataType::NULL_TYPE:
-            return "";
-        case DataType::NOT_A_NUMBER:
-            return "'nan'";
-        case DataType::INFINITE:
-            return "'inf'";
+            return Value::createString(value.string_value);
+
+        case DataType::JUSTC_OBJECT: {
+            std::unordered_map<std::string, Value> properties;
+            properties.reserve(value.properties.size());
+
+            for (const auto& entry : value.properties) {
+                properties.emplace(
+                    entry.first,
+                    makeJUSTOCompatibleValue(entry.second.value)
+                );
+            }
+
+            return Value::createJsonObject(properties);
+        }
+
+        case DataType::JSON_OBJECT: {
+            std::unordered_map<std::string, Value> properties;
+            properties.reserve(value.properties.size());
+
+            for (const auto& entry : value.properties) {
+                properties.emplace(
+                    entry.first,
+                    makeJUSTOCompatibleValue(entry.second.value)
+                );
+            }
+
+            return Value::createJsonObject(properties);
+        }
+
+        case DataType::JSON_ARRAY: {
+            std::vector<Value> elements;
+            elements.reserve(value.array_elements.size());
+
+            for (const Value& element : value.array_elements) {
+                elements.push_back(makeJUSTOCompatibleValue(element));
+            }
+
+            return Value::createJsonArray(elements);
+        }
+
         default:
-            return "\"invalid\"";
+            return value;
     }
 }
 
-std::string JUSTOSerializer::tokensToJUSTO(const std::vector<ParserToken>& tokens) {
-    std::stringstream justo;
-    justo << "a[";
-
-    bool first = true;
-    for (size_t i = 0; i < tokens.size(); i++) {
-        const auto& token = tokens[i];
-        if (!first) justo << ",";
-        first = false;
-        justo << "o{type:" << escapeJUSTOString(token.type) << ";";
-        justo << "value:" << escapeJUSTOString(token.value) << ";";
-        justo << "start:n" << token.start << "}";
-    }
-
-    justo << "]";
-
-    return justo.str();
+std::string serializeJUSTOValue(const Value& value) {
+    return JUSTO::valueToJUSTO(makeJUSTOCompatibleValue(value));
 }
 
-std::string JUSTOSerializer::serialize(const ParseResult& result) {
-    std::stringstream justo;
+Value makeTokenValue(const ParserToken& token) {
+    std::unordered_map<std::string, Value> properties;
 
-    bool first = true;
-    bool doObj = false;
+    properties.emplace("type", Value::createString(token.type));
+    properties.emplace("value", Value::createString(token.value));
+    properties.emplace("start", Value::createNumberWithType(static_cast<uint64_t>(token.start), NumericType::UINT64));
 
+    return Value::createJsonObject(properties);
+}
+
+Value makeTokensArray(const std::vector<ParserToken>& tokens) {
+    std::vector<Value> elements;
+    elements.reserve(tokens.size());
+
+    for (const ParserToken& token : tokens) {
+        elements.push_back(makeTokenValue(token));
+    }
+
+    return Value::createJsonArray(elements);
+}
+
+bool parseCanonicalArrayIndex(const std::string& key, size_t& index) {
+    if (key.empty()) {
+        return false;
+    }
+
+    if (key.size() > 1 && key.front() == '0') {
+        return false;
+    }
+
+    size_t parsed = 0;
+    const char* first = key.data();
+    const char* last = first + key.size();
+    const auto result = std::from_chars(first, last, parsed);
+
+    if (result.ec != std::errc{} || result.ptr != last) {
+        return false;
+    }
+
+    index = parsed;
+    return true;
+}
+
+Value makeParseResultValue(const ParseResult& result) {
     if (result.array) {
-        std::vector<int> indices;
-        bool isArray = true;
-        for (const auto& pair : result.returnValues) {
-            try {
-                int idx = std::stoi(pair.first);
-                indices.push_back(idx);
-            } catch (...) {
-                isArray = false;
+        std::map<size_t, const Value*> indexedValues;
+        bool validArray = true;
+
+        for (const auto& entry : result.returnValues) {
+            size_t index = 0;
+            if (!parseCanonicalArrayIndex(entry.first, index) ||
+                !indexedValues.emplace(index, &entry.second).second) {
+                validArray = false;
                 break;
             }
         }
 
-        if (isArray) {
-            justo << "a[";
-            std::sort(indices.begin(), indices.end());
-            for (size_t i = 0; i < indices.size(); i++) {
-                if (i > 0) justo << ",";
-                std::string key = std::to_string(indices[i]);
-                justo << valueToJUSTO(result.returnValues.at(key));
+        if (validArray) {
+            std::vector<Value> elements;
+            elements.reserve(indexedValues.size());
+
+            size_t expectedIndex = 0;
+            for (const auto& entry : indexedValues) {
+                if (entry.first != expectedIndex) {
+                    validArray = false;
+                    break;
+                }
+
+                elements.push_back(makeJUSTOCompatibleValue(*entry.second));
+                ++expectedIndex;
             }
-            justo << "]";
-        } else {
-            doObj = true;
+
+            if (validArray) {
+                return Value::createJsonArray(elements);
+            }
         }
-    } else {
-        doObj = true;
     }
 
-    if (doObj) {
-        justo << "o{";
-        for (const auto& pair : result.returnValues) {
-            if (!first) justo << ",";
-            first = false;
-            justo << escapeJUSTOString(pair.first) << ":" << valueToJUSTO(pair.second);
-        }
-        justo << "}";
+    std::unordered_map<std::string, Value> properties;
+    properties.reserve(result.returnValues.size());
+
+    for (const auto& entry : result.returnValues) {
+        properties.emplace(
+            entry.first,
+            makeJUSTOCompatibleValue(entry.second)
+        );
     }
+
+    return Value::createJsonObject(properties);
+}
+
+}
+
+std::string JUSTOSerializer::escapeJUSTOString(const std::string& str) {
+    return JUSTO::encodeLengthPrefixed('s', '"', str);
+}
+
+std::string JUSTOSerializer::valueToJUSTO(const Value& value) {
+    return serializeJUSTOValue(value);
+}
+
+std::string JUSTOSerializer::tokensToJUSTO(const std::vector<ParserToken>& tokens) {
+    return serializeJUSTOValue(makeTokensArray(tokens));
+}
+
+std::string JUSTOSerializer::serialize(const ParseResult& result) {
+    const std::string justo = serializeJUSTOValue(makeParseResultValue(result));
 
     #ifdef __EMSCRIPTEN__
+        if (!result.error.empty()) {
+            return "{\"error\":\"" + JsonSerializer::escapeJsonString(result.error) + "\"}";
+        }
 
-    if (!result.error.empty()) {
-        return "{\"error\":\"" + JsonSerializer::escapeJsonString(result.error) + "\"}";
-    } else {
         std::stringstream json;
         json << "{";
 
-        json << "\"type\":\"justo\",\"return\":\"" << JsonSerializer::escapeJsonString(justo.str()) << "\",";
+        json << "\"type\":\"justo\",\"return\":\"" << JsonSerializer::escapeJsonString(justo) << "\",";
         json << "\"logs\":" << JsonSerializer::serialize(result.logs) << ",";
 
         // logfile object
@@ -166,19 +233,17 @@ std::string JUSTOSerializer::serialize(const ParseResult& result) {
 
         json << "}";
         return json.str();
-    }
-
     #else
-
-    return justo.str();
-
+        return justo;
     #endif
 }
 
 std::string JUSTOSerializer::serialize(const std::vector<ParserToken>& tokens, const std::string& input) {
-    std::stringstream justo;
-    justo << "o{version:" << escapeJUSTOString(JUSTC_VERSION) << ";";
-    justo << "input:" << escapeJUSTOString(input) << ";";
-    justo << "\"tokens\":" << tokensToJUSTO(tokens) << "}";
-    return justo.str();
+    std::unordered_map<std::string, Value> properties;
+
+    properties.emplace("version", Value::createString(JUSTC_VERSION));
+    properties.emplace("input", Value::createString(input));
+    properties.emplace("tokens", makeTokensArray(tokens));
+
+    return serializeJUSTOValue(Value::createJsonObject(properties));
 }

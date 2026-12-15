@@ -23,6 +23,7 @@
 "https://just.js.org/justc/dev/JUSTC/core/compiler/justb.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/loader/justb.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/built-in/compression/compression.cpp",
+"https://just.js.org/justc/dev/JUSTC/core/numtypes.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/entry/native.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/lexer.h",
 "https://just.js.org/justc/dev/JUSTC/core/parser.h",
@@ -67,4 +68,5 @@
 "https://just.js.org/justc/dev/JUSTC/core/lang/luau.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/built-in/window/window.cpp",
 "https://just.js.org/justc/dev/JUSTC/core/built-in/window/window.hpp",
-"https://just.js.org/justc/dev/JUSTC/core/built-in/compression/compression.hpp"],"mappings":""}
+"https://just.js.org/justc/dev/JUSTC/core/built-in/compression/compression.hpp",
+"https://just.js.org/justc/dev/JUSTC/core/numtypes.h"],"mappings":""}

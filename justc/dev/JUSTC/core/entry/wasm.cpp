@@ -144,6 +144,11 @@ void initializeJUSTOPointers() {
     infVal.type = DataType::INFINITE;
     infVal.name = "Infinity";
     justoPointers["inf"] = infVal;
+
+    Value ninfVal;
+    ninfVal.type = DataType::NINFINITE;
+    ninfVal.name = "-Infinity";
+    justoPointers["-inf"] = ninfVal;
 }
 
 Value justoToValue(const std::string& justo) {

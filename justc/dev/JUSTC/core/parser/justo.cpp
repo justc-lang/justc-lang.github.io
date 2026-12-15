@@ -25,82 +25,129 @@ SOFTWARE.
 */
 
 #include "justo.hpp"
-#include <cstdlib>
+
+#include <charconv>
+#include <cstdint>
+#include <limits>
 #include <string>
-#include <sstream>
+#include <system_error>
+#include <vector>
+
+#include "../justo.hpp"
 
 namespace JUSTO_Parser {
-bool parseJUSTOTokens(const char* tokensJUSTO, std::vector<ParserToken>& parserTokens, std::string& input) {
-    if (!tokensJUSTO) return false;
+namespace {
 
-    std::string justoStr(tokensJUSTO);
-
-    size_t tokensStart = justoStr.find("\"tokens\":a[");
-    if (tokensStart == std::string::npos) return false;
-    size_t inputStart = justoStr.find("input:\"");
-    if (inputStart == std::string::npos) return false;
-    input += justoStr.substr(inputStart, tokensStart - 2 - inputStart);
-
-    size_t pos = tokensStart + 11;
-
-    while (pos < justoStr.length()) {
-        if (justoStr[pos] == 'o') {
-            pos++;
-            if (justoStr[pos] != '{') break;
-
-            ParserToken token;
-            size_t tokenEnd = justoStr.find('}', pos);
-            if (tokenEnd == std::string::npos) break;
-
-            std::string tokenStr = justoStr.substr(pos, tokenEnd - pos + 1);
-
-            size_t typeStart = tokenStr.find("type:\"");
-            if (typeStart != std::string::npos) {
-                typeStart += 8;
-                size_t typeEnd = tokenStr.find('"', typeStart);
-                while (justoStr[typeEnd - 1] == '\\') {
-                    typeEnd = tokenStr.find('"', typeEnd);
-                }
-                if (typeEnd != std::string::npos) {
-                    token.type = tokenStr.substr(typeStart, typeEnd - typeStart);
-                }
-            }
-
-            size_t valueStart = tokenStr.find("value:\"");
-            if (valueStart != std::string::npos) {
-                valueStart += 9;
-                size_t valueEnd = tokenStr.find('"', valueStart);
-                while (justoStr[valueEnd - 1] == '\\') {
-                    valueEnd = tokenStr.find('"', valueEnd);
-                }
-                if (valueEnd != std::string::npos) {
-                    token.value = tokenStr.substr(valueStart, valueEnd - valueStart);
-                }
-            }
-
-            size_t startStart = tokenStr.find("start:n");
-            if (startStart != std::string::npos) {
-                startStart += 8;
-                size_t startEnd = tokenStr.find_first_of(";}", startStart);
-                if (startEnd != std::string::npos) {
-                    std::string startStr = tokenStr.substr(startStart, startEnd - startStart);
-                    token.start = std::atoi(startStr.c_str());
-                    tokenEnd = startEnd;
-                }
-            }
-
-            if (!token.type.empty()) {
-                parserTokens.push_back(token);
-            }
-
-            pos = tokenEnd + 1;
-        } else if (justoStr[pos] == ']') {
-            break;
-        } else {
-            pos++;
-        }
+const Value* getPropertyValue(const Value& object, const std::string& name) {
+    if (object.type != DataType::JSON_OBJECT) {
+        return nullptr;
     }
 
-    return !parserTokens.empty();
+    const auto it = object.properties.find(name);
+    return it == object.properties.end() ? nullptr : &it->second.value;
 }
+
+bool readStringProperty(
+    const Value& object,
+    const std::string& name,
+    std::string& output
+) {
+    const Value* value = getPropertyValue(object, name);
+    if (!value || value->type != DataType::STRING) {
+        return false;
+    }
+
+    output = value->string_value;
+    return true;
+}
+
+bool readSizeProperty(
+    const Value& object,
+    const std::string& name,
+    size_t& output
+) {
+    const Value* value = getPropertyValue(object, name);
+    if (!value || value->type != DataType::NUMBER) {
+        return false;
+    }
+
+    const std::string number = value->toNumericString();
+    if (number.empty() || number.front() == '-') {
+        return false;
+    }
+
+    uint64_t parsed = 0;
+    const char* first = number.data();
+    const char* last = first + number.size();
+    const auto result = std::from_chars(first, last, parsed);
+
+    if (result.ec != std::errc{} || result.ptr != last ||
+        parsed > static_cast<uint64_t>(std::numeric_limits<size_t>::max())) {
+        return false;
+    }
+
+    output = static_cast<size_t>(parsed);
+    return true;
+}
+
+}
+
+bool parseJUSTOTokens(
+    const char* tokensJUSTO,
+    std::vector<ParserToken>& parserTokens,
+    std::string& input
+) {
+    if (!tokensJUSTO) {
+        return false;
+    }
+
+    try {
+        JUSTO::JUSTOParser parser;
+        const Value root = parser.parse(std::string(tokensJUSTO));
+
+        if (root.type != DataType::JSON_OBJECT) {
+            return false;
+        }
+
+        const Value* inputValue = getPropertyValue(root, "input");
+        const Value* tokensValue = getPropertyValue(root, "tokens");
+
+        if (!inputValue || inputValue->type != DataType::STRING ||
+            !tokensValue || tokensValue->type != DataType::JSON_ARRAY) {
+            return false;
+        }
+
+        std::vector<ParserToken> parsedTokens;
+        parsedTokens.reserve(tokensValue->array_elements.size());
+
+        for (const Value& tokenValue : tokensValue->array_elements) {
+            if (tokenValue.type != DataType::JSON_OBJECT) {
+                return false;
+            }
+
+            ParserToken token;
+            if (!readStringProperty(tokenValue, "type", token.type) ||
+                !readStringProperty(tokenValue, "value", token.value) ||
+                !readSizeProperty(tokenValue, "start", token.start)) {
+                return false;
+            }
+
+            parsedTokens.push_back(std::move(token));
+        }
+
+        input += inputValue->string_value;
+        parserTokens.insert(
+            parserTokens.end(),
+            parsedTokens.begin(),
+            parsedTokens.end()
+        );
+
+        return !parserTokens.empty();
+    } catch (const std::exception&) {
+        return false;
+    } catch (...) {
+        return false;
+    }
+}
+
 }

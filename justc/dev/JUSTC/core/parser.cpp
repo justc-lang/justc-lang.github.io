@@ -7118,10 +7118,10 @@ Value Parser::applyCPPTypeDeclaration(const Value value, const std::string& cppt
                 } else if (cpptype == "float1024") {
                     float1024_t num(cleaned);
                     result = Value::createNumberWithType(num, NumericType::FLOAT1024);
-                } else if (cpptype == "float64") {
+                } else if (cpptype == "float16") {
                     float16_t num(cleaned);
                     result = Value::createNumberWithType(num, NumericType::FLOAT16);
-                } else if (cpptype == "bfloat64") {
+                } else if (cpptype == "bfloat16") {
                     bfloat16_t num(cleaned);
                     result = Value::createNumberWithType(num, NumericType::BFLOAT16);
                 } else { // float64
