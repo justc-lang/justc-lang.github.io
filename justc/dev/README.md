@@ -1,6 +1,6 @@
 > [!WARNING]
 > #### The JUSTC language is still under development.
-> <sup>_(&emsp;`v1.0 i̶s̶ ̶c̶o̶m̶i̶n̶g̶ ̶s̶o̶o̶n̶ ̶- no ETA yet`&emsp;)_</sup>
+> <sup>_(&emsp;`v1.0 is coming around 2027-2030`&emsp;)_</sup>
 
 <div align="center">
     <img src="./.github/image.png" alt="JUSTC Banner" height="500"><br><br>
