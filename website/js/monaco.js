@@ -511,16 +511,18 @@ monacoScript.onerror = function() {
     monacoElement.innerHTML = "<p style='color: red; padding: 20px;'>Failed to load code editor. Please check your internet connection.</p>";
 };
 
-const heading = document.createElement('h1');
-heading.innerText = 'Playground';
-heading.classList.add('c', 'rb');
-heading.style.marginBottom = '5vh';
-heading.id = 'playground';
-heading.style.marginLeft = '16px';
-document.body.appendChild(heading);
+if (false) {
+    const heading = document.createElement('h1');
+    heading.innerText = 'Playground';
+    heading.classList.add('c', 'rb');
+    heading.style.marginBottom = '5vh';
+    heading.id = 'playground';
+    heading.style.marginLeft = '16px';
+    document.body.appendChild(heading);
 
-document.head.appendChild(monacoScript);
-document.body.appendChild(monacoElement);
+    document.head.appendChild(monacoScript);
+    document.body.appendChild(monacoElement);
 
-document.getElementById('root').style.marginBottom = '5vh';
-document.body.style.overflowY = 'auto';
+    document.getElementById('root').style.marginBottom = '5vh';
+    document.body.style.overflowY = 'auto';
+}
