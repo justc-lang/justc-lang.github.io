@@ -158,6 +158,8 @@ html, body, #root {
 }
 .btn2 {
   background-color: var(--dark);
+  opacity: 0.5;
+  filter: blur(1px);
 }
 .btn::before, .btn2::before {
   content: attr(data-text);

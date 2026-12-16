@@ -12,8 +12,8 @@ function App() {
             <h1 className='c'>JUSTC</h1>
             <p className='rb c desc'>A powerful scripting language designed for automation.</p>
             <div className='flex2' style={{marginTop: '16px'}}>
-              <a className='btn' data-text="Get Started" href='/docs/'>Get Started</a>
-              <a className='btn2' data-text="Try JUSTC online" href='#playground'>Try JUSTC online</a>
+              <a className='btn' data-text="GitHub repository" href='https://github.com/justc-lang/justc'>GitHub repository</a>
+              <a className='btn2' data-text="Docs are coming soon" href='#'>Docs are coming soon</a>
             </div>
           </div>
           <div>
