@@ -66,7 +66,7 @@ JUSTC.execute(`
 # License
 
 JUSTC, JUSTB, and JUSTO are open-source software,
-licensed under the [MIT License](https://just.js.org/justc/license.txt).
+licensed under the [MIT License](https://justc.is-a.dev/license.txt).
 
 Copyright (c) 2025-2026 JustStudio.
 (The dot in "JustStudio." is part of the name.)
@@ -74,7 +74,7 @@ Copyright (c) 2025-2026 JustStudio.
 ### For Web Developers
 
 If you are using the official JUSTC distribution from
-[just.js.org/justc](https://just.js.org/justc),
+[justc.is-a.dev](https://justc.is-a.dev),
 [unpkg.com/justc](https://unpkg.com/justc) or npm,
 **attribution is not required** in your website's UI or source code.
 
@@ -97,7 +97,7 @@ This software uses JUSTC, JUSTB and JUSTO,
 licensed under the MIT License.
 Copyright (c) 2025-2026 JustStudio.
 (The dot in "JustStudio." is part of the name.)
-https://just.js.org/justc
+https://justc.is-a.dev
 https://juststudio.is-a.dev
 ```
 

@@ -292,7 +292,7 @@ void printVersion() {
         std::cout << "The JUSTC Programming Language v" << JUSTC_VERSION << info() << std::endl;
         std::cout << "Copyright (c) 2025-2026 JustStudio." << std::endl;
         std::cout << "MIT License." << std::endl;
-        std::cout << "https://just.js.org/justc/" << std::endl;
+        std::cout << "https://justc.is-a.dev" << std::endl;
     }
 }
 
@@ -303,7 +303,7 @@ void printUsage() {
 
 The JUSTC Programming Language v)" << JUSTC_VERSION << info() << R"(
 
-https://just.js.org/justc/
+https://justc.is-a.dev
 
 Usage:
   justc interpret            [options] [ script.justc ]            [arguments]
@@ -358,14 +358,14 @@ JUSTO - JUSTC's Universal Simple Text Object
 XML   - eXtensible Markup Language
 YAML  - YAML Ain't Markup Language
 
-Documentation can be found at https://just.js.org/justc/
+Documentation can be found at https://justc.is-a.dev/docs/
 Made for Just an Ultimate Site Tool ( https://just.js.org/ )
 
 JUSTC, JUSTB and JUSTO,
 licensed under the MIT License.
 Copyright (c) 2025-2026 JustStudio.
 (The dot in "JustStudio." is part of the name.)
-https://just.js.org/justc
+https://justc.is-a.dev
 https://juststudio.is-a.dev
 
 Dependencies:
