@@ -24,6 +24,7 @@ jobs:
         uses: actions/configure-pages@v5
       - run: cp -r justc/. website/
       - run: cp .nojekyll website/.nojekyll
+      - run: cp CNAME website/CNAME
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
