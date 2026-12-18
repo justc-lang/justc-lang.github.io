@@ -109,7 +109,7 @@ See [LICENSE](./LICENSE) for details.
 
 ### Logo and banner
 
-Attribution making use of the [JUSTC logo](https://github.com/js-just/website/blob/main/justc/logo.svg) or [JUSTC banner](./.github/image.png) is also encouraged when reasonable.
+Attribution making use of the [JUSTC logo](https://github.com/js-just/website/blob/main/justc/logo.svg) or [JUSTC banner](https://img.juststudio.is-a.dev/justc.banner.png) is also encouraged when reasonable.
 
 ---
 
