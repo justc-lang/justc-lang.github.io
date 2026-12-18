@@ -29,6 +29,7 @@ SOFTWARE.
 #include "math/math.hpp"
 #include "string/string.hpp"
 #include "compression/compression.hpp"
+#include "hash/hash.hpp"
 
 #ifndef __EMSCRIPTEN__
     #include "window/window.hpp"

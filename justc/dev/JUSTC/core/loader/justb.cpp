@@ -40,6 +40,7 @@ SOFTWARE.
 #include <bzlib.h>
 #include <lzma.h>
 #include "../parser.h"
+#include "../built-in/hash/hash.hpp"
 
 std::vector<uint8_t> JUSTBLoader::decompressData(const std::vector<uint8_t>& compressedData, uint8_t compressionType, size_t originalSize) {
     if (compressionType == 0) { // NONE
@@ -189,6 +190,8 @@ ParseResult JUSTBLoader::load(std::istream& in, const std::string& entryFunction
         compressedData.resize(actualSize);
 
         std::vector<uint8_t> decompressedData = decompressData(compressedData, header.compression, originalSize);
+        uint32_t dataHash = HASH::CRC32(decompressedData);
+        if (dataHash != header.crc32) throw std::runtime_error("CRC-32 mismatch");
 
         ParseResult result;
         std::string dataStr(decompressedData.begin(), decompressedData.end());

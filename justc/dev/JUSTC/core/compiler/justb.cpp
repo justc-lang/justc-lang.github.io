@@ -41,6 +41,7 @@ SOFTWARE.
 #include <snappy.h>
 #include <bzlib.h>
 #include <lzma.h>
+#include "../built-in/hash/hash.hpp"
 
 #ifdef __EMSCRIPTEN__
     #include <emscripten.h>
@@ -348,6 +349,7 @@ bool JUSTBCompiler::compile(const ParseResult& result, std::ostream& out, bool n
             
             std::string bufferStr = buffer.str();
             std::vector<uint8_t> data(bufferStr.begin(), bufferStr.end());
+            uint32_t crc32 = HASH::CRC32(data);
             
             CompressionResult compressed;
             if (autoSelect) {
@@ -357,7 +359,7 @@ bool JUSTBCompiler::compile(const ParseResult& result, std::ostream& out, bool n
             }
             
             uint8_t compressionType = static_cast<uint8_t>(compressed.algorithm);
-            if (!JUSTB::writeHeader(out, JUSTC_VERSION, compressionType, 0)) {
+            if (!JUSTB::writeHeader(out, JUSTC_VERSION, compressionType, 0, crc32)) {
                 return false;
             }
             

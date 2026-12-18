@@ -35,19 +35,25 @@ JUSTB - Just an Ultimate Site Tool Binary file format.
 
 namespace JUSTB {
 
-bool writeHeader(std::ostream& out, const std::string& version, const uint8_t& compression, const uint8_t& type) {
+bool writeHeader(std::ostream& out, const std::string& version, const uint8_t& compression, const uint8_t& type, const uint32_t& crc32, const std::string& cert) {
     Header header;
     memcpy(header.magic, MAGIC, MAGIC_SIZE);
     header.filetype = type;
     header.version_len = static_cast<uint8_t>(version.size());
     header.version = version;
     header.compression = compression;
+    header.crc32 = crc32;
+    header.cert_len = static_cast<uint16_t>(cert.size());
+    header.cert = cert;
 
     out.write(header.magic, MAGIC_SIZE);
     out.write(reinterpret_cast<const char*>(&header.filetype), sizeof(header.filetype));
     out.write(reinterpret_cast<const char*>(&header.version_len), sizeof(header.version_len));
     out.write(header.version.c_str(), header.version_len);
     out.write(reinterpret_cast<const char*>(&header.compression), sizeof(header.compression));
+    out.write(reinterpret_cast<const char*>(&header.crc32), sizeof(header.crc32));
+    out.write(reinterpret_cast<const char*>(&header.cert_len), sizeof(header.cert_len));
+    out.write(header.cert.c_str(), header.cert_len);
     return out.good();
 }
 
@@ -59,6 +65,10 @@ bool readHeader(std::istream& in, Header& header) {
     header.version.resize(header.version_len);
     in.read(&header.version[0], header.version_len);
     in.read(reinterpret_cast<char*>(&header.compression), sizeof(header.compression));
+    in.read(reinterpret_cast<char*>(&header.crc32), sizeof(header.crc32));
+    in.read(reinterpret_cast<char*>(&header.cert_len), sizeof(header.cert_len));
+    header.cert.resize(header.cert_len);
+    in.read(&header.cert[0], header.cert_len);
     return in.good();
 }
 

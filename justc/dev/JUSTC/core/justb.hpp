@@ -49,9 +49,12 @@ struct Header {
     uint8_t version_len;
     std::string version;
     uint8_t compression;
+    uint32_t crc32;
+    uint16_t cert_len;
+    std::string cert;
 };
 
-bool writeHeader(std::ostream& out, const std::string& version = JUSTC_VERSION, const uint8_t& compression = 0, const uint8_t& type = 0);
+bool writeHeader(std::ostream& out, const std::string& version = JUSTC_VERSION, const uint8_t& compression = 0, const uint8_t& type = 0, const uint32_t& crc32 = 0, const std::string& cert = "");
 bool readHeader(std::istream& in, Header& header);
 bool validateHeader(const Header& header);
 

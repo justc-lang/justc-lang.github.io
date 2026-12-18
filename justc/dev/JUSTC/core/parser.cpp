@@ -1021,6 +1021,9 @@ Parser::Parser(
         {"endsWith", "String::endsWith"_h},
         {"split", "String::split"_h},
         {"hash", "String::hash"_h},
+        {"crc32", "String::crc32"_h},
+        {"adler32", "String::adler32"_h},
+        {"crc64", "String::crc64"_h},
     };
     typeMethods[DataType::LINK] = {
         {"toString", "String"_h},
@@ -6001,6 +6004,10 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 #endif
                 return Value::createNull();
             }
+
+            case "String::crc32"_h: return Value::createNumberWithType(HASH::CRC32(args[0].toString()), NumericType::UINT32);
+            case "String::adler32"_h: return Value::createNumberWithType(HASH::Adler32(args[0].toString()), NumericType::UINT32);
+            case "String::crc64"_h: return Value::createNumberWithType(HASH::CRC64(args[0].toString()), NumericType::UINT64);
 
             default: break;
         }
