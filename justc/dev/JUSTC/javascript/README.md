@@ -212,7 +212,7 @@ https://github.com/facebook/zstd/blob/dev/COPYING
 <br><br><br>
 <div align="center">
     
-## Made by [JustStudio.](https://juststudio.is-a.dev/)
+## Developed by [JustStudio.](https://juststudio.is-a.dev/)
 <a href="https://juststudio.is-a.dev/"><img src="https://img.juststudio.is-a.dev/banner2.png">
 </a><br>
 <sup> `Copyright (c) 2025-2026 JustStudio. All rights reserved.` </sup>
